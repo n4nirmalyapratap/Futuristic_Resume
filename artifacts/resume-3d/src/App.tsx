@@ -7,6 +7,7 @@ import SkillsConsole from '@/components/SkillsConsole';
 import MetricsDashboard from '@/components/MetricsDashboard';
 import HeroDossier from '@/components/HeroDossier';
 import TacticalNav from '@/components/TacticalNav';
+import MissionDossier from '@/components/MissionDossier';
 import ParticleSphere from '@/components/ParticleSphere';
 import ProjectCard from '@/components/ProjectCard';
 import ExperienceTimeline from '@/components/ExperienceTimeline';
@@ -208,30 +209,10 @@ export default function App() {
         </div>
       </section>
 
-      {/* Projects */}
+      {/* Projects → Mission Dossier */}
       <section id="projects" className="py-32 relative bg-background/40 backdrop-blur-sm z-10">
         <div className="container mx-auto px-6 md:px-12">
-          <RevealOnScroll direction="up">
-            <div className="text-center mb-16">
-              <h2 className="text-sm font-bold text-secondary uppercase tracking-widest mb-2">Portfolio</h2>
-              <h3 className="text-4xl font-bold">
-                <span className="heading-3d">Case</span>{' '}
-                <span className="heading-3d teal text-gradient">Studies</span>
-              </h3>
-            </div>
-          </RevealOnScroll>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
-            {projects.map((project, idx) => (
-              <RevealOnScroll
-                key={idx}
-                direction={idx % 2 === 0 ? 'left' : 'right'}
-                delay={idx * 120}
-              >
-                <ProjectCard {...project} />
-              </RevealOnScroll>
-            ))}
-          </div>
+          <MissionDossier />
         </div>
       </section>
 
