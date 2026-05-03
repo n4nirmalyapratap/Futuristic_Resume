@@ -1,31 +1,31 @@
 import { useRef, useMemo, useState, useCallback } from 'react';
-import { useFrame } from '@react-three/fiber';
-import { Text, Line } from '@react-three/drei';
+import { useFrame, useThree } from '@react-three/fiber';
+import { Line, Html } from '@react-three/drei';
 import * as THREE from 'three';
 
 const skillsData = [
-  { name: 'Node.js', category: 'Backend', color: '#6366f1' },
-  { name: 'Python', category: 'Backend', color: '#6366f1' },
-  { name: 'NestJS', category: 'Backend', color: '#6366f1' },
-  { name: 'Django', category: 'Backend', color: '#6366f1' },
-  { name: 'Express', category: 'Backend', color: '#6366f1' },
-  { name: 'AWS', category: 'Cloud', color: '#3b82f6' },
-  { name: 'Azure', category: 'Cloud', color: '#3b82f6' },
-  { name: 'PostgreSQL', category: 'Cloud', color: '#3b82f6' },
-  { name: 'MongoDB', category: 'Cloud', color: '#3b82f6' },
-  { name: 'Redis', category: 'Cloud', color: '#3b82f6' },
-  { name: 'Docker', category: 'Cloud', color: '#3b82f6' },
-  { name: 'React', category: 'Frontend', color: '#10b981' },
-  { name: 'Angular', category: 'Frontend', color: '#10b981' },
-  { name: 'TypeScript', category: 'Frontend', color: '#10b981' },
-  { name: 'HTML5/CSS3', category: 'Frontend', color: '#10b981' },
-  { name: 'CI/CD', category: 'DevOps', color: '#f59e0b' },
-  { name: 'Git', category: 'DevOps', color: '#f59e0b' },
-  { name: 'JIRA', category: 'DevOps', color: '#f59e0b' },
-  { name: 'Microservices', category: 'DevOps', color: '#f59e0b' },
+  { name: 'Node.js',      category: 'Backend',  color: '#6366f1' },
+  { name: 'Python',       category: 'Backend',  color: '#6366f1' },
+  { name: 'NestJS',       category: 'Backend',  color: '#6366f1' },
+  { name: 'Django',       category: 'Backend',  color: '#6366f1' },
+  { name: 'Express',      category: 'Backend',  color: '#6366f1' },
+  { name: 'AWS',          category: 'Cloud',    color: '#3b82f6' },
+  { name: 'Azure',        category: 'Cloud',    color: '#3b82f6' },
+  { name: 'PostgreSQL',   category: 'Cloud',    color: '#3b82f6' },
+  { name: 'MongoDB',      category: 'Cloud',    color: '#3b82f6' },
+  { name: 'Redis',        category: 'Cloud',    color: '#3b82f6' },
+  { name: 'Docker',       category: 'Cloud',    color: '#3b82f6' },
+  { name: 'React',        category: 'Frontend', color: '#10b981' },
+  { name: 'Angular',      category: 'Frontend', color: '#10b981' },
+  { name: 'TypeScript',   category: 'Frontend', color: '#10b981' },
+  { name: 'HTML5/CSS3',   category: 'Frontend', color: '#10b981' },
+  { name: 'CI/CD',        category: 'DevOps',   color: '#f59e0b' },
+  { name: 'Git',          category: 'DevOps',   color: '#f59e0b' },
+  { name: 'JIRA',         category: 'DevOps',   color: '#f59e0b' },
+  { name: 'Microservices',category: 'DevOps',   color: '#f59e0b' },
 ];
 
-interface SkillNodeProps {
+interface NodeProps {
   position: THREE.Vector3;
   name: string;
   color: string;
@@ -34,98 +34,128 @@ interface SkillNodeProps {
   onHover: (name: string | null) => void;
 }
 
-function SkillNode({ position, name, color, isHovered, onHover }: SkillNodeProps) {
+function SkillNode({ position, name, color, category, isHovered, onHover }: NodeProps) {
   const meshRef = useRef<THREE.Mesh>(null);
-  const ringRef = useRef<THREE.Mesh>(null);
-  const outerRingRef = useRef<THREE.Mesh>(null);
-  const targetScale = useRef(1);
-  const currentScale = useRef(1);
+  const ring1Ref = useRef<THREE.Mesh>(null);
+  const ring2Ref = useRef<THREE.Mesh>(null);
+  const scaleRef = useRef(1);
+  const { camera } = useThree();
 
-  useFrame((state) => {
+  // Calculate if this node faces the camera (dot product)
+  const facingRef = useRef(1);
+
+  useFrame(() => {
     if (!meshRef.current) return;
-    targetScale.current = isHovered ? 1.8 : 1;
-    currentScale.current += (targetScale.current - currentScale.current) * 0.12;
-    meshRef.current.scale.setScalar(currentScale.current);
 
-    if (isHovered) {
-      if (ringRef.current) {
-        const pulse = 1 + Math.sin(state.clock.elapsedTime * 6) * 0.15;
-        ringRef.current.scale.setScalar(pulse * 2.2);
-        (ringRef.current.material as THREE.MeshBasicMaterial).opacity =
-          0.4 + Math.sin(state.clock.elapsedTime * 6) * 0.2;
+    // World position of this node
+    const worldPos = new THREE.Vector3();
+    meshRef.current.getWorldPosition(worldPos);
+
+    // Dot product with camera direction — positive means facing camera
+    const toCam = camera.position.clone().sub(worldPos).normalize();
+    facingRef.current = worldPos.clone().normalize().dot(toCam);
+
+    // Scale animation
+    const target = isHovered ? 1.9 : 1;
+    scaleRef.current += (target - scaleRef.current) * 0.14;
+    meshRef.current.scale.setScalar(scaleRef.current);
+
+    // Pulse rings on hover
+    if (ring1Ref.current) {
+      if (isHovered) {
+        const t = Date.now() * 0.006;
+        const p = 1 + Math.sin(t) * 0.18;
+        ring1Ref.current.scale.setScalar(p * 2.4);
+        (ring1Ref.current.material as THREE.MeshBasicMaterial).opacity =
+          0.35 + Math.sin(t) * 0.2;
+      } else {
+        ring1Ref.current.scale.setScalar(0.001);
+        (ring1Ref.current.material as THREE.MeshBasicMaterial).opacity = 0;
       }
-      if (outerRingRef.current) {
-        const pulse2 = 1 + Math.sin(state.clock.elapsedTime * 3 + 1) * 0.1;
-        outerRingRef.current.scale.setScalar(pulse2 * 3.5);
-        (outerRingRef.current.material as THREE.MeshBasicMaterial).opacity =
-          0.15 + Math.sin(state.clock.elapsedTime * 3) * 0.08;
-      }
-    } else {
-      if (ringRef.current) ringRef.current.scale.setScalar(0);
-      if (outerRingRef.current) outerRingRef.current.scale.setScalar(0);
     }
+    if (ring2Ref.current) {
+      if (isHovered) {
+        const t = Date.now() * 0.003 + 1.5;
+        const p = 1 + Math.sin(t) * 0.1;
+        ring2Ref.current.scale.setScalar(p * 3.8);
+        (ring2Ref.current.material as THREE.MeshBasicMaterial).opacity =
+          0.12 + Math.sin(t) * 0.07;
+      } else {
+        ring2Ref.current.scale.setScalar(0.001);
+        (ring2Ref.current.material as THREE.MeshBasicMaterial).opacity = 0;
+      }
+    }
+
+    // Dim sphere when facing away from camera
+    const mat = meshRef.current.material as THREE.MeshBasicMaterial;
+    const facing = facingRef.current;
+    const targetOpacity = isHovered ? 1 : (facing > 0 ? 0.85 : 0.25);
+    mat.opacity += (targetOpacity - mat.opacity) * 0.1;
   });
 
   return (
     <group
       position={position}
-      onPointerOver={(e) => { e.stopPropagation(); onHover(name); }}
+      onPointerOver={e => { e.stopPropagation(); onHover(name); }}
       onPointerOut={() => onHover(null)}
     >
-      {/* Inner glow sphere */}
+      {/* Core sphere */}
       <mesh ref={meshRef}>
         <sphereGeometry args={[0.22, 24, 24]} />
+        <meshBasicMaterial color={isHovered ? '#ffffff' : color} transparent opacity={0.85} />
+      </mesh>
+
+      {/* Wireframe shell */}
+      <mesh scale={1.3}>
+        <sphereGeometry args={[0.22, 10, 10]} />
         <meshBasicMaterial
-          color={isHovered ? '#ffffff' : color}
+          color={color}
           transparent
-          opacity={isHovered ? 1 : 0.85}
+          opacity={isHovered ? 0.5 : 0.15}
+          wireframe
         />
       </mesh>
 
-      {/* Wireframe outer */}
-      <mesh scale={isHovered ? 1.4 : 1.25}>
-        <sphereGeometry args={[0.22, 12, 12]} />
-        <meshBasicMaterial color={color} transparent opacity={isHovered ? 0.5 : 0.2} wireframe />
-      </mesh>
-
-      {/* Pulsing ring 1 (flat disk) */}
-      <mesh ref={ringRef} rotation={[Math.PI / 2, 0, 0]} scale={0}>
+      {/* Pulse ring 1 */}
+      <mesh ref={ring1Ref} rotation={[Math.PI / 2, 0, 0]} scale={0.001}>
         <ringGeometry args={[0.22, 0.28, 32]} />
         <meshBasicMaterial color={color} transparent opacity={0} side={THREE.DoubleSide} />
       </mesh>
 
-      {/* Pulsing ring 2 (larger, dimmer) */}
-      <mesh ref={outerRingRef} rotation={[Math.PI / 2, 0, 0]} scale={0}>
+      {/* Pulse ring 2 */}
+      <mesh ref={ring2Ref} rotation={[Math.PI / 2, 0, 0]} scale={0.001}>
         <ringGeometry args={[0.22, 0.26, 32]} />
         <meshBasicMaterial color={color} transparent opacity={0} side={THREE.DoubleSide} />
       </mesh>
 
-      {/* Label */}
-      <Text
-        position={[0, isHovered ? -0.58 : -0.45, 0]}
-        fontSize={isHovered ? 0.32 : 0.22}
-        color={isHovered ? '#ffffff' : '#cccccc'}
-        anchorX="center"
-        anchorY="middle"
-        outlineWidth={0.025}
-        outlineColor="#0a0f1e"
-      >
-        {name}
-      </Text>
-
-      {/* Category label on hover */}
+      {/* HTML tooltip — only when hovered, always camera-facing */}
       {isHovered && (
-        <Text
-          position={[0, 0.52, 0]}
-          fontSize={0.18}
-          color={color}
-          anchorX="center"
-          anchorY="middle"
-          outlineWidth={0.015}
-          outlineColor="#0a0f1e"
+        <Html
+          center
+          position={[0, 0.72, 0]}
+          style={{ pointerEvents: 'none' }}
+          zIndexRange={[100, 0]}
         >
-          {'● ' + skillsData.find(s => s.name === name)?.category}
-        </Text>
+          <div
+            style={{
+              background: 'rgba(10,15,30,0.92)',
+              border: `1px solid ${color}60`,
+              borderRadius: '10px',
+              padding: '8px 14px',
+              textAlign: 'center',
+              whiteSpace: 'nowrap',
+              boxShadow: `0 0 20px ${color}44`,
+              backdropFilter: 'blur(8px)',
+            }}
+          >
+            <div style={{ color: '#ffffff', fontWeight: 700, fontSize: '13px', fontFamily: 'Inter, sans-serif' }}>
+              {name}
+            </div>
+            <div style={{ color: color, fontWeight: 600, fontSize: '10px', fontFamily: 'Inter, sans-serif', letterSpacing: '0.08em', marginTop: '2px', textTransform: 'uppercase' }}>
+              {category}
+            </div>
+          </div>
+        </Html>
       )}
     </group>
   );
@@ -145,62 +175,62 @@ export default function SkillConstellation() {
     return skillsData.map((skill, i) => {
       const phi = Math.acos(-1 + (2 * i) / skillsData.length);
       const theta = Math.sqrt(skillsData.length * Math.PI) * phi;
-      const radius = 3.6;
-      const x = radius * Math.cos(theta) * Math.sin(phi);
-      const y = radius * Math.sin(theta) * Math.sin(phi);
-      const z = radius * Math.cos(phi);
-      return { ...skill, position: new THREE.Vector3(x, y, z) };
+      const r = 3.6;
+      return {
+        ...skill,
+        position: new THREE.Vector3(
+          r * Math.cos(theta) * Math.sin(phi),
+          r * Math.sin(theta) * Math.sin(phi),
+          r * Math.cos(phi),
+        ),
+      };
     });
   }, []);
 
   const lines = useMemo(() => {
-    const connections: { start: THREE.Vector3; end: THREE.Vector3; color: string }[] = [];
+    const out: { start: THREE.Vector3; end: THREE.Vector3; color: string }[] = [];
     const categories = [...new Set(nodes.map(n => n.category))];
     categories.forEach(cat => {
       const catNodes = nodes.filter(n => n.category === cat);
       for (let i = 0; i < catNodes.length; i++) {
         for (let j = i + 1; j < catNodes.length; j++) {
           if (catNodes[i].position.distanceTo(catNodes[j].position) < 5) {
-            connections.push({
-              start: catNodes[i].position,
-              end: catNodes[j].position,
-              color: catNodes[i].color,
-            });
+            out.push({ start: catNodes[i].position, end: catNodes[j].position, color: catNodes[i].color });
           }
         }
       }
     });
-    return connections;
+    return out;
   }, [nodes]);
 
   useFrame(() => {
-    if (groupRef.current) {
-      // Slow down rotation on hover
-      const speed = isHovering.current ? 0.0002 : 0.0012;
-      groupRef.current.rotation.y += speed;
-      groupRef.current.rotation.x += speed * 0.4;
-    }
+    if (!groupRef.current) return;
+    const speed = isHovering.current ? 0.00015 : 0.0012;
+    groupRef.current.rotation.y += speed;
+    groupRef.current.rotation.x += speed * 0.4;
   });
+
+  const hoveredNode = hoveredSkill ? nodes.find(n => n.name === hoveredSkill) : null;
 
   return (
     <group ref={groupRef}>
       {lines.map((line, i) => {
-        const isConnectedToHovered =
-          hoveredSkill &&
-          nodes.find(n => n.name === hoveredSkill)?.position &&
-          (line.start.distanceTo(nodes.find(n => n.name === hoveredSkill)!.position) < 0.01 ||
-            line.end.distanceTo(nodes.find(n => n.name === hoveredSkill)!.position) < 0.01);
+        const connectedToHovered = hoveredNode && (
+          line.start.distanceTo(hoveredNode.position) < 0.01 ||
+          line.end.distanceTo(hoveredNode.position) < 0.01
+        );
         return (
           <Line
-            key={`line-${i}`}
+            key={i}
             points={[line.start, line.end]}
             color={line.color}
-            lineWidth={isConnectedToHovered ? 2 : 1}
+            lineWidth={connectedToHovered ? 2 : 1}
             transparent
-            opacity={isConnectedToHovered ? 0.7 : hoveredSkill ? 0.08 : 0.2}
+            opacity={connectedToHovered ? 0.75 : hoveredSkill ? 0.06 : 0.2}
           />
         );
       })}
+
       {nodes.map((node, i) => (
         <SkillNode
           key={i}
