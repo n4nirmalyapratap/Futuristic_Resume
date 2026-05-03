@@ -118,7 +118,7 @@ function Dial({ metric, index, active }: DialProps) {
   }, [visible, metric.value, metric.fillPercent, index]);
 
   // SVG dial geometry
-  const size = 110;
+  const size = 78;
   const stroke = 5;
   const r = (size - stroke) / 2;
   const cx = size / 2;
@@ -146,8 +146,8 @@ function Dial({ metric, index, active }: DialProps) {
   });
 
   // Sparkline path
-  const sparkW = 70;
-  const sparkH = 18;
+  const sparkW = 80;
+  const sparkH = 14;
   const sparkPath = metric.spark
     .map((v, i) => {
       const x = (i / (metric.spark.length - 1)) * sparkW;
@@ -175,14 +175,16 @@ function Dial({ metric, index, active }: DialProps) {
       {/* Scanlines */}
       <div className="dial-scanlines" />
 
-      {/* Top row: ID + icon + status */}
+      {/* Top row: ID + status (icon moved out of layout to keep row compact) */}
       <div className="dial-head">
         <span className="dial-id">[T-{String(index + 1).padStart(2, '0')}]</span>
-        <Icon name={metric.icon} color={metric.color} />
         <span className="dial-status">
           <span className="dial-status-dot" /> ACTIVE
         </span>
       </div>
+
+      {/* Body: dial on left, text on right */}
+      <div className="dial-body">
 
       {/* Radial dial */}
       <div className="dial-svg-wrap">
@@ -233,7 +235,7 @@ function Dial({ metric, index, active }: DialProps) {
           />
 
           {/* Center pulsing core */}
-          <circle cx={cx} cy={cy} r="22" fill={`${metric.color}10`} className="dial-center-glow" />
+          <circle cx={cx} cy={cy} r="14" fill={`${metric.color}10`} className="dial-center-glow" />
         </svg>
 
         {/* Number readout overlaid on dial */}
@@ -245,35 +247,35 @@ function Dial({ metric, index, active }: DialProps) {
         </div>
       </div>
 
-      {/* Label */}
-      <div className="dial-label">{metric.label}</div>
-
-      {/* Sparkline + delta */}
-      <div className="dial-spark-row">
-        <svg width={sparkW} height={sparkH} className="dial-spark">
-          <path
-            d={sparkPath}
-            fill="none"
-            stroke={metric.color}
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            opacity={visible ? 0.9 : 0}
-            style={{ transition: 'opacity 1s ease 0.8s' }}
-          />
-          {/* Final dot */}
-          {(() => {
-            const last = metric.spark[metric.spark.length - 1];
-            const x = sparkW;
-            const y = sparkH - last * sparkH;
-            return (
-              <circle cx={x} cy={y} r="2.5" fill={metric.color}>
-                <animate attributeName="r" values="2.5;4.5;2.5" dur="1.6s" repeatCount="indefinite" />
-              </circle>
-            );
-          })()}
-        </svg>
-        <span className="dial-delta">{metric.delta}</span>
+      {/* Right column: label + sparkline + delta */}
+      <div className="dial-text">
+        <div className="dial-label">{metric.label}</div>
+        <div className="dial-spark-row">
+          <svg width={sparkW} height={sparkH} className="dial-spark">
+            <path
+              d={sparkPath}
+              fill="none"
+              stroke={metric.color}
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              opacity={visible ? 0.9 : 0}
+              style={{ transition: 'opacity 1s ease 0.8s' }}
+            />
+            {(() => {
+              const last = metric.spark[metric.spark.length - 1];
+              const x = sparkW;
+              const y = sparkH - last * sparkH;
+              return (
+                <circle cx={x} cy={y} r="2" fill={metric.color}>
+                  <animate attributeName="r" values="2;3.5;2" dur="1.6s" repeatCount="indefinite" />
+                </circle>
+              );
+            })()}
+          </svg>
+        </div>
+        <div className="dial-delta">{metric.delta}</div>
+      </div>
       </div>
     </div>
   );
@@ -469,7 +471,7 @@ export default function MetricsDashboard() {
         /* === Dial cell (no longer a separate card — column inside the panel) === */
         .dial-card {
           position: relative;
-          padding: 0.85rem 0.7rem 0.85rem;
+          padding: 0.7rem 0.85rem 0.8rem;
           min-width: 0;
           background: transparent;
           border: 0;
@@ -518,9 +520,23 @@ export default function MetricsDashboard() {
           display: flex;
           align-items: center;
           gap: 0.5rem;
-          margin-bottom: 0.25rem;
+          margin-bottom: 0.4rem;
           position: relative;
           z-index: 1;
+        }
+        .dial-body {
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+          position: relative;
+          z-index: 1;
+        }
+        .dial-text {
+          flex: 1;
+          min-width: 0;
+          display: flex;
+          flex-direction: column;
+          gap: 0.25rem;
         }
         .dial-id {
           font-family: 'JetBrains Mono', monospace;
@@ -554,6 +570,8 @@ export default function MetricsDashboard() {
           justify-content: center;
           align-items: center;
           margin: 0;
+          flex-shrink: 0;
+          width: 78px; height: 78px;
         }
         .dial-svg { display: block; }
         .dial-center-glow {
@@ -572,26 +590,27 @@ export default function MetricsDashboard() {
           pointer-events: none;
         }
         .dial-value {
-          font-size: 1.6rem;
+          font-size: 1.15rem;
           font-weight: 900;
           line-height: 1;
           letter-spacing: -0.04em;
           font-variant-numeric: tabular-nums;
-          text-shadow: 0 0 16px var(--glow);
+          text-shadow: 0 0 14px var(--glow);
           display: flex;
           align-items: baseline;
         }
-        .dial-suffix { font-size: 0.85rem; font-weight: 800; margin-left: 1px; }
+        .dial-suffix { font-size: 0.7rem; font-weight: 800; margin-left: 1px; }
 
         /* Label */
         .dial-label {
-          text-align: center;
-          font-size: 0.62rem;
+          text-align: left;
+          font-size: 0.6rem;
           font-weight: 800;
-          letter-spacing: 0.2em;
-          color: rgba(255,255,255,0.7);
+          letter-spacing: 0.18em;
+          color: rgba(255,255,255,0.78);
           text-transform: uppercase;
-          margin: 0.15rem 0 0.55rem;
+          margin: 0;
+          line-height: 1.15;
           position: relative;
           z-index: 1;
         }
@@ -600,11 +619,7 @@ export default function MetricsDashboard() {
         .dial-spark-row {
           display: flex;
           align-items: center;
-          gap: 0.5rem;
-          padding: 0.35rem 0.55rem;
-          background: rgba(0,0,0,0.3);
-          border: 1px solid rgba(255,255,255,0.05);
-          border-radius: 5px;
+          margin: 0;
           position: relative;
           z-index: 1;
         }
