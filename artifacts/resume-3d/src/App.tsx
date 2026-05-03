@@ -124,7 +124,7 @@ export default function App() {
   ];
 
   return (
-    <div className="bg-background min-h-screen text-foreground font-sans overflow-x-hidden selection:bg-primary/30 relative">
+    <div className="bg-background min-h-screen text-foreground font-sans overflow-x-clip selection:bg-primary/30 relative">
 
       {/* Persistent floating 3D backdrop visible through all sections */}
       {webGLSupported && (
