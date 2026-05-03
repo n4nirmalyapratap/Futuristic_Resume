@@ -166,12 +166,6 @@ function Dial({ metric, index, active }: DialProps) {
         transitionDelay: `${index * 90}ms`,
       } as React.CSSProperties}
     >
-      {/* Bracket corners */}
-      <span className="hud-corner tl" />
-      <span className="hud-corner tr" />
-      <span className="hud-corner bl" />
-      <span className="hud-corner br" />
-
       {/* Scanlines */}
       <div className="dial-scanlines" />
 
@@ -502,9 +496,6 @@ export default function MetricsDashboard() {
           box-shadow: 0 0 8px var(--glow);
         }
         .dial-card.is-visible::before { opacity: 0.85; }
-
-        /* Hide the per-cell bracket corners since the panel owns the frame */
-        .hud-corner { display: none; }
 
         .dial-scanlines {
           position: absolute; inset: 0; pointer-events: none;

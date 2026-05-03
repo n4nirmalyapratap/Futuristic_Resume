@@ -29,13 +29,20 @@ pnpm workspace monorepo using TypeScript. Contains a 3D resume website for Nirma
 - GitHub: github.com/n4nirmalya
 - Original site: https://n4nirmalya.github.io/personal_resume/
 
-## 3D Resume Sections
-1. Hero — Starfield + wireframe geometries with mouse parallax
-2. About — Animated stat counters (6+yrs, 25% cost reduction, 40% efficiency)
-3. Skills — 3D constellation of skill nodes
-4. Experience — Alternating slide-in timeline (2018 → Present)
-5. Projects — Glassmorphism 3D-tilt cards (Altium, Part Analytics, Argos, BlueStudios)
-6. Contact — Particle sphere background + social links
+## 3D Resume Sections (mission-control / command-center sci-fi reskin)
+1. Hero — Starfield + wireframe geometries + HeroDossier (mission-briefing card)
+2. About — MetricsDashboard: unified telemetry panel with 3 radial dials (Years, Cost-Reduction, Efficiency) + sparklines, in a 3-column grid (`repeat(3, minmax(0, 1fr))`, single-column under 480px)
+3. Skills — SkillsConsole (left, gauge panels) + 3D SkillConstellation (right, orbital rings)
+4. Experience — ExperienceTimeline (alternating slide-in, 2018 → Present)
+5. Projects — MissionDossier: file-index sidebar + active dossier panel with procedural emblems, metric bars, and tech chips
+6. Contact — TransmissionTerminal: HUD panel with live UTC clock, oscilloscope waveform, 3 channel cards (mail / linkedin / github)
+- Persistent UI: TacticalNav (top command bar), AnimeGuide (bottom-right tour assistant), FloatingBackdrop (3D nebula behind all sections)
+
+## Design Tokens
+- Background: deep navy (#0a0f1e-ish) with starfield + nebula
+- Palette: indigo `#6366f1`, teal `#2dd4bf`, violet `#a78bfa`, amber `#f59e0b`, emerald `#10b981`
+- HUD: bracket corners, scanlines, dot-pulses, dashed dividers
+- Type: Inter for body, JetBrains Mono for labels/IDs/timestamps
 
 ## WebGL Note
 Three.js canvases are conditionally rendered only when WebGL is detected. In the Replit sandbox preview, WebGL may not be available — the site degrades gracefully. All 3D effects work perfectly in real browsers.
