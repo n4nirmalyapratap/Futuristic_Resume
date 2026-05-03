@@ -211,42 +211,37 @@ export default function App() {
         <div className="container mx-auto px-6 md:px-12 flex flex-col md:flex-row items-center">
           <div className="md:w-1/3 mb-12 md:mb-0 z-10">
             <h2 className="text-sm font-bold text-secondary uppercase tracking-widest mb-2">Technical Ecosystem</h2>
-            <h3 className="text-4xl font-bold mb-6">Core <br/><span className="text-gradient">Mastery</span></h3>
-            
-            <div className="space-y-6">
-              <div>
-                <div className="flex items-center space-x-2 mb-2">
-                  <div className="w-3 h-3 rounded-full bg-[#6366f1]"></div>
-                  <h4 className="font-semibold">Backend</h4>
-                </div>
-                <p className="text-sm text-muted-foreground">Node.js, Python, NestJS, Django, Express</p>
+            <h3 className="text-4xl font-bold mb-2">Skill <br/><span className="text-gradient">Universe</span></h3>
+            <p className="text-sm text-muted-foreground mb-6">Hover over any node to explore</p>
+
+            {/* Core Mastery — Backend only */}
+            <div className="glass-card p-4 rounded-xl mb-4 border border-[#6366f1]/30">
+              <div className="flex items-center space-x-2 mb-2">
+                <div className="w-3 h-3 rounded-full bg-[#6366f1] shadow-[0_0_8px_#6366f1]"></div>
+                <h4 className="font-bold text-sm text-[#6366f1] uppercase tracking-wider">Core Mastery</h4>
               </div>
-              <div>
-                <div className="flex items-center space-x-2 mb-2">
-                  <div className="w-3 h-3 rounded-full bg-[#3b82f6]"></div>
-                  <h4 className="font-semibold">Cloud & Data</h4>
-                </div>
-                <p className="text-sm text-muted-foreground">AWS, Azure, PostgreSQL, MongoDB, Redis, Docker</p>
+              <p className="text-sm text-white/70 font-medium">Node.js · Python · NestJS · Django · Express</p>
+            </div>
+
+            {/* Legend for other categories */}
+            <div className="space-y-3">
+              <div className="flex items-center space-x-2">
+                <div className="w-2.5 h-2.5 rounded-full bg-[#3b82f6]"></div>
+                <span className="text-xs text-muted-foreground"><span className="text-white/60 font-medium">Cloud & Data —</span> AWS, Azure, PostgreSQL, MongoDB, Redis, Docker</span>
               </div>
-              <div>
-                <div className="flex items-center space-x-2 mb-2">
-                  <div className="w-3 h-3 rounded-full bg-[#10b981]"></div>
-                  <h4 className="font-semibold">Frontend</h4>
-                </div>
-                <p className="text-sm text-muted-foreground">React, Angular, TypeScript, HTML5/CSS3</p>
+              <div className="flex items-center space-x-2">
+                <div className="w-2.5 h-2.5 rounded-full bg-[#10b981]"></div>
+                <span className="text-xs text-muted-foreground"><span className="text-white/60 font-medium">Frontend —</span> React, Angular, TypeScript, HTML5/CSS3</span>
               </div>
-              <div>
-                <div className="flex items-center space-x-2 mb-2">
-                  <div className="w-3 h-3 rounded-full bg-[#f59e0b]"></div>
-                  <h4 className="font-semibold">DevOps</h4>
-                </div>
-                <p className="text-sm text-muted-foreground">CI/CD, Git, JIRA, Microservices</p>
+              <div className="flex items-center space-x-2">
+                <div className="w-2.5 h-2.5 rounded-full bg-[#f59e0b]"></div>
+                <span className="text-xs text-muted-foreground"><span className="text-white/60 font-medium">DevOps —</span> CI/CD, Git, JIRA, Microservices</span>
               </div>
             </div>
           </div>
           
           <div className="md:w-2/3 h-[500px] w-full relative">
-            <div className="absolute inset-0 pointer-events-none">
+            <div className="absolute inset-0">
               {webGLSupported && (
                 <WebGLErrorBoundary>
                   <Canvas camera={{ position: [0, 0, 8], fov: 60 }}>
