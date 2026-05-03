@@ -4,6 +4,7 @@ import { Download, Mail, Github, Linkedin, ChevronDown } from 'lucide-react';
 import HeroScene from '@/components/HeroScene';
 import SkillConstellation from '@/components/SkillConstellation';
 import SkillsConsole from '@/components/SkillsConsole';
+import MetricsDashboard from '@/components/MetricsDashboard';
 import ParticleSphere from '@/components/ParticleSphere';
 import ProjectCard from '@/components/ProjectCard';
 import ExperienceTimeline from '@/components/ExperienceTimeline';
@@ -205,23 +206,7 @@ export default function App() {
       {/* About & Stats */}
       <section id="about" className="py-32 relative z-10">
         <div className="container mx-auto px-6 md:px-12">
-          <RevealOnScroll direction="up">
-            <div className="max-w-4xl mx-auto text-center mb-20">
-              <h2 className="text-3xl md:text-5xl font-bold mb-8">
-                <span className="heading-3d">Architecting</span>{' '}
-                <span className="heading-3d teal text-gradient">Performance</span>
-              </h2>
-              <p className="text-lg md:text-xl text-muted-foreground leading-relaxed">
-                Crafting scalable cloud architectures and high-performance digital experiences. Specializes in architecting high-performance backends and scalable cloud solutions that drive business value.
-              </p>
-            </div>
-          </RevealOnScroll>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
-            <RevealOnScroll direction="flip" delay={0}><Counter end={6} suffix="+" label="Years Experience" /></RevealOnScroll>
-            <RevealOnScroll direction="flip" delay={150}><Counter end={25} suffix="%" label="Cost Reduction" duration={2500} /></RevealOnScroll>
-            <RevealOnScroll direction="flip" delay={300}><Counter end={40} suffix="%" label="Efficiency Gain" duration={3000} /></RevealOnScroll>
-          </div>
+          <MetricsDashboard />
         </div>
       </section>
 
