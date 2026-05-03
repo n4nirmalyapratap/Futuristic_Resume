@@ -293,15 +293,20 @@ export default function AnimeGuide() {
             </>
           ) : (
             <>
-              {autoPlay && (
-                <button
-                  className="luffy-btn ghost icon auto-pill"
-                  onClick={() => { cancelAutoAdvance(); setAutoPlay(false); }}
-                  title="Pause auto-tour — take control"
-                >
-                  <span className="auto-dot" /> Auto
-                </button>
-              )}
+              <button
+                className={`luffy-btn ghost icon auto-pill ${autoPlay ? 'on' : 'off'}`}
+                onClick={() => {
+                  if (autoPlay) {
+                    cancelAutoAdvance();
+                    setAutoPlay(false);
+                  } else {
+                    setAutoPlay(true);
+                  }
+                }}
+                title={autoPlay ? 'Pause auto-tour — take control' : 'Resume auto-tour'}
+              >
+                {autoPlay ? <><span className="auto-dot" /> Auto</> : <>▶ Auto</>}
+              </button>
               {tipIdx > 0 && (
                 <button className="luffy-btn ghost icon" onClick={back} title="Back">←</button>
               )}
@@ -521,12 +526,14 @@ export default function AnimeGuide() {
         .luffy-btn.auto-pill {
           padding: 5px 10px;
           font-size: 11px;
-          background: linear-gradient(135deg, #fef3c7, #fde68a);
           display: flex;
           align-items: center;
           gap: 5px;
         }
-        .luffy-btn.auto-pill:hover { background: linear-gradient(135deg, #fde68a, #fcd34d); }
+        .luffy-btn.auto-pill.on  { background: linear-gradient(135deg, #fef3c7, #fde68a); }
+        .luffy-btn.auto-pill.off { background: #fffef0; opacity: 0.85; color: #6b5b1a; }
+        .luffy-btn.auto-pill.on:hover  { background: linear-gradient(135deg, #fde68a, #fcd34d); }
+        .luffy-btn.auto-pill.off:hover { background: #fef3c7; opacity: 1; color: #1a1a1a; }
         .auto-dot {
           width: 7px;
           height: 7px;
