@@ -13,64 +13,56 @@ interface Tip {
   emoji?: string;
   pose: Pose;
   highlightSelector?: string;
-  /** which side of viewport to anchor Luffy to (so he points "into" the page) */
-  side: 'left' | 'right';
 }
 
 const tips: Tip[] = [
   {
     id: 'hero',
     scrollSelector: '#hero',
-    text: "Yosh! I'm Luffy! Welcome to Nirmalya's universe! Click Next when you're ready to explore!",
+    text: "Yosh! I'm Luffy! Welcome to Nirmalya's universe — click Next when ready!",
     emoji: '🏴‍☠️',
     pose: 'wave',
     highlightSelector: '#hero a[href="#contact"]',
-    side: 'right',
   },
   {
     id: 'about',
     scrollSelector: '#about',
-    text: "6+ years of coding adventures! Watch the numbers count up — they're his treasure haul!",
+    text: "6+ years of coding adventures! Watch the numbers count up — that's his treasure haul!",
     emoji: '⚡',
     pose: 'cheer',
     highlightSelector: '#about',
-    side: 'right',
   },
   {
     id: 'skills',
     scrollSelector: '#skills',
-    text: "Backend is his Devil Fruit power! See that golden 'Core Mastery' card? Hover the glowing nodes too!",
+    text: "Backend is his Devil Fruit power! See the golden 'Core Mastery' card and hover the glowing nodes!",
     emoji: '🍖',
     pose: 'point',
     highlightSelector: '#skills .glass-card',
-    side: 'left',
   },
   {
     id: 'experience',
     scrollSelector: '#experience',
-    text: "Move your mouse over each timeline card — they tilt in 3D! Try it!",
+    text: "Move your mouse across the timeline cards — they tilt in 3D!",
     emoji: '✨',
     pose: 'point',
     highlightSelector: '#experience',
-    side: 'right',
   },
   {
     id: 'projects',
     scrollSelector: '#projects',
-    text: "Real production ships he's launched! Click any card to set sail to the live demo!",
+    text: "Real production ships! Click any project card to set sail to the live demo!",
     emoji: '⚓',
     pose: 'point',
     highlightSelector: '#projects',
-    side: 'left',
   },
   {
     id: 'contact',
     scrollSelector: '#contact',
-    text: "You made it to the end, nakama! Pick any link below to join the crew!",
+    text: "You made it, nakama! Pick any link below to join the crew!",
     emoji: '🤝',
     pose: 'wave',
     highlightSelector: '#contact',
-    side: 'right',
   },
 ];
 
@@ -88,11 +80,10 @@ export default function AnimeGuide() {
   const [tipIdx, setTipIdx] = useState(0);
   const [typed, setTyped] = useState('');
   const [arrived, setArrived] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
 
   const typeIntervalRef = useRef<number | null>(null);
-
   const currentTip = tips[tipIdx];
-  const side = currentTip?.side ?? 'right';
 
   const highlightElement = useCallback((selector: string) => {
     const el = document.querySelector(selector) as HTMLElement | null;
@@ -112,7 +103,7 @@ export default function AnimeGuide() {
         clearInterval(typeIntervalRef.current);
         typeIntervalRef.current = null;
       }
-    }, 28);
+    }, 26);
   }, []);
 
   const showTip = useCallback((idx: number) => {
@@ -123,33 +114,28 @@ export default function AnimeGuide() {
 
     const tip = tips[idx];
     const scrollEl = document.querySelector(tip.scrollSelector) as HTMLElement | null;
-    if (scrollEl) {
-      scrollEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    if (scrollEl) scrollEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
-    // Wait for scroll, then "arrive" (animates slide-in on the side)
     setTimeout(() => {
       setArrived(true);
       typeText(tip.text);
       if (tip.highlightSelector) {
         setTimeout(() => highlightElement(tip.highlightSelector!), 400);
       }
-    }, 650);
+    }, 600);
   }, [typeText, highlightElement]);
 
-  // Initial intro after page load
   useEffect(() => {
     if (state !== 'intro') return;
     const t = setTimeout(() => {
       setState('touring');
       showTip(0);
-    }, 1000);
+    }, 900);
     return () => clearTimeout(t);
   }, [state, showTip]);
 
   const next = useCallback(() => {
     if (tipIdx >= tips.length - 1) {
-      // Tour complete!
       if (typeIntervalRef.current) clearInterval(typeIntervalRef.current);
       setState('finished');
     } else {
@@ -164,12 +150,12 @@ export default function AnimeGuide() {
   const skipTour = useCallback(() => {
     if (typeIntervalRef.current) clearInterval(typeIntervalRef.current);
     setState('leaving');
-    // Slide off screen, then hide
     setTimeout(() => setState('gone'), 1100);
   }, []);
 
   const restartTour = useCallback(() => {
     setState('touring');
+    setCollapsed(false);
     showTip(0);
   }, [showTip]);
 
@@ -177,15 +163,38 @@ export default function AnimeGuide() {
     return () => { if (typeIntervalRef.current) clearInterval(typeIntervalRef.current); };
   }, []);
 
-  // Once gone -> show recall button
+  // Recall button after dismiss
   if (state === 'gone') {
     return (
       <button
         onClick={restartTour}
-        className="fixed bottom-6 right-6 z-[1000] px-4 py-2.5 rounded-full bg-gradient-to-br from-red-500 to-amber-500 border-2 border-black text-white text-sm font-extrabold hover:scale-110 transition-transform shadow-[3px_3px_0_#000] flex items-center gap-2"
+        className="fixed bottom-4 right-4 z-[1000] px-4 py-2.5 rounded-full bg-gradient-to-br from-red-500 to-amber-500 border-2 border-black text-white text-sm font-extrabold hover:scale-110 transition-transform shadow-[3px_3px_0_#000] flex items-center gap-2"
         title="Bring Luffy back to start the tour"
       >
-        <span style={{ fontSize: '18px' }}>🏴‍☠️</span> Restart tour with Luffy
+        <span style={{ fontSize: '18px' }}>🏴‍☠️</span> Restart tour
+      </button>
+    );
+  }
+
+  // Collapsed peek mode — just a tiny Luffy in the corner
+  if (collapsed && state === 'touring') {
+    return (
+      <button
+        onClick={() => setCollapsed(false)}
+        className="fixed bottom-4 right-4 z-[1000] w-16 h-16 rounded-full bg-gradient-to-br from-amber-400/40 to-red-500/40 backdrop-blur-md border-2 border-black/80 hover:scale-110 transition-transform shadow-[3px_3px_0_#000] p-0 overflow-visible flex items-center justify-center group"
+        title="Bring Luffy back"
+        aria-label="Expand Luffy guide"
+      >
+        <img
+          src={POSE_IMAGES[currentTip.pose]}
+          alt="Luffy"
+          className="w-14 h-14 object-contain animate-bounce"
+          style={{ filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.5))' }}
+          draggable={false}
+        />
+        <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-red-600 border-2 border-black text-[10px] font-black text-white flex items-center justify-center animate-pulse">
+          {tipIdx + 1}
+        </span>
       </button>
     );
   }
@@ -193,275 +202,255 @@ export default function AnimeGuide() {
   const isLeaving = state === 'leaving';
   const isFinished = state === 'finished';
   const showFinishedPose = isFinished;
-  const poseImg = showFinishedPose ? POSE_IMAGES.cheer : (currentTip ? POSE_IMAGES[currentTip.pose] : POSE_IMAGES.idle);
-  const showBubble = arrived && state === 'touring' && currentTip;
+  const poseImg = showFinishedPose ? POSE_IMAGES.cheer : POSE_IMAGES[currentTip.pose];
 
   return (
-    <div className={`luffy-root ${side} ${isLeaving ? 'leaving' : 'arriving'}`}>
-      {/* Bubble */}
-      {showBubble && (
-        <div className={`luffy-bubble ${side}`}>
-          <div className="luffy-progress">
-            {tips.map((_, i) => (
-              <span key={i} className={`luffy-dot ${i === tipIdx ? 'active' : ''} ${i < tipIdx ? 'done' : ''}`} />
-            ))}
-          </div>
-          <div className="luffy-text">
-            {currentTip.emoji && <span className="luffy-emoji">{currentTip.emoji}</span>}
-            {typed}
-            {typed.length < currentTip.text.length && <span className="luffy-caret">▎</span>}
-          </div>
-          <div className="luffy-actions">
-            {tipIdx > 0 && (
-              <button className="luffy-btn ghost" onClick={back}>← Back</button>
-            )}
-            <button className="luffy-btn ghost small" onClick={skipTour} title="Let me explore on my own">
-              Skip
-            </button>
-            <button className="luffy-btn primary" onClick={next}>
-              {tipIdx >= tips.length - 1 ? 'Finish' : 'Next →'}
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Finished card */}
-      {isFinished && (
-        <div className={`luffy-bubble ${side} luffy-finished`}>
-          <div className="luffy-text" style={{ fontSize: '14px' }}>
-            <strong>🎉 Tour complete, nakama!</strong>
-            <br />
-            <span style={{ fontSize: '12px' }}>
-              Want to walk through it again, or explore on your own?
-            </span>
-          </div>
-          <div className="luffy-actions">
-            <button className="luffy-btn ghost" onClick={restartTour}>↻ Start over</button>
-            <button className="luffy-btn primary" onClick={skipTour}>Let me explore</button>
-          </div>
-        </div>
-      )}
-
-      {/* Character */}
+    <div className={`luffy-dock ${isLeaving ? 'leaving' : 'arriving'}`}>
+      {/* Character on the left */}
       <div className="luffy-char-wrap">
         <img
           src={poseImg}
           alt="Luffy"
           draggable={false}
-          className={`luffy-img pose-${showFinishedPose ? 'cheer' : currentTip?.pose ?? 'idle'} ${arrived || isFinished ? 'breathing' : 'entering'}`}
+          className={`luffy-img pose-${showFinishedPose ? 'cheer' : currentTip.pose}`}
         />
-
-        {/* Sparkles for cheer */}
-        {(currentTip?.pose === 'cheer' || isFinished) && (
+        {(currentTip.pose === 'cheer' || isFinished) && (
           <>
             <div className="luffy-spark s1">⭐</div>
             <div className="luffy-spark s2">✨</div>
-            <div className="luffy-spark s3">⭐</div>
           </>
         )}
       </div>
 
-      {/* Always-visible close X */}
-      {!isLeaving && (
-        <button className="luffy-close" onClick={skipTour} title="Close & explore on your own" aria-label="Close">
-          ×
-        </button>
-      )}
+      {/* Slim horizontal bubble */}
+      <div className="luffy-bar">
+        {/* Progress dots */}
+        <div className="luffy-progress">
+          {tips.map((_, i) => (
+            <span key={i} className={`luffy-dot ${i === tipIdx ? 'active' : ''} ${i < tipIdx ? 'done' : ''}`} />
+          ))}
+          <span className="luffy-step-label">{isFinished ? 'Done!' : `${tipIdx + 1} / ${tips.length}`}</span>
+        </div>
+
+        {/* Text or finished message */}
+        {isFinished ? (
+          <div className="luffy-text">
+            <strong>🎉 Tour complete, nakama!</strong> Want to walk through it again, or explore on your own?
+          </div>
+        ) : (
+          <div className="luffy-text">
+            {currentTip.emoji && <span className="luffy-emoji">{currentTip.emoji}</span>}
+            {typed}
+            {typed.length < currentTip.text.length && <span className="luffy-caret">▎</span>}
+          </div>
+        )}
+
+        {/* Actions */}
+        <div className="luffy-actions">
+          {isFinished ? (
+            <>
+              <button className="luffy-btn ghost" onClick={restartTour}>↻ Start over</button>
+              <button className="luffy-btn primary" onClick={skipTour}>Let me explore</button>
+            </>
+          ) : (
+            <>
+              {tipIdx > 0 && (
+                <button className="luffy-btn ghost icon" onClick={back} title="Back">←</button>
+              )}
+              <button className="luffy-btn primary" onClick={next}>
+                {tipIdx >= tips.length - 1 ? 'Finish' : 'Next →'}
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+
+      {/* Top-right controls: minimize + close */}
+      <div className="luffy-controls">
+        {!isFinished && !isLeaving && (
+          <button
+            className="luffy-icon-btn"
+            onClick={() => setCollapsed(true)}
+            title="Minimize Luffy"
+            aria-label="Minimize"
+          >−</button>
+        )}
+        {!isLeaving && (
+          <button
+            className="luffy-icon-btn close"
+            onClick={skipTour}
+            title="Close tour"
+            aria-label="Close"
+          >×</button>
+        )}
+      </div>
 
       <style>{`
-        .luffy-root {
+        .luffy-dock {
           position: fixed;
-          bottom: 0;
+          left: 50%;
+          bottom: 14px;
+          transform: translateX(-50%);
           z-index: 9999;
-          pointer-events: none;
-          width: 320px;
-          max-width: 38vw;
-          padding: 0 14px 14px;
           display: flex;
-          flex-direction: column;
-          align-items: center;
+          align-items: flex-end;
+          gap: 0;
+          width: min(720px, calc(100vw - 28px));
+          pointer-events: none;
+          font-family: 'Inter', sans-serif;
         }
-        .luffy-root.right { right: 0; }
-        .luffy-root.left  { left: 0; }
-
-        .luffy-root.arriving {
-          animation: luffySlideIn 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-        }
-        .luffy-root.leaving {
-          animation: luffySlideOut 1s cubic-bezier(0.55, 0, 0.95, 0.6) forwards;
-        }
-        @keyframes luffySlideIn {
-          from { transform: translateY(120%); opacity: 0; }
-          to   { transform: translateY(0);    opacity: 1; }
-        }
-        @keyframes luffySlideOut {
-          0%   { transform: translateY(0)    rotate(0deg); opacity: 1; }
-          50%  { transform: translateY(-30px) rotate(8deg); opacity: 1; }
-          100% { transform: translateY(140%) rotate(-12deg); opacity: 0; }
+        .luffy-dock.arriving { animation: dockIn  0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+        .luffy-dock.leaving  { animation: dockOut 1s cubic-bezier(0.55, 0, 0.95, 0.6) forwards; }
+        @keyframes dockIn  { from { transform: translateX(-50%) translateY(120%); opacity: 0; } to { transform: translateX(-50%) translateY(0); opacity: 1; } }
+        @keyframes dockOut {
+          0%   { transform: translateX(-50%) translateY(0)    rotate(0deg); opacity: 1; }
+          50%  { transform: translateX(-50%) translateY(-30px) rotate(8deg); opacity: 1; }
+          100% { transform: translateX(-50%) translateY(140%) rotate(-12deg); opacity: 0; }
         }
 
-        /* === Character image === */
+        /* === Character === */
         .luffy-char-wrap {
           position: relative;
-          width: 130px;
-          height: 130px;
+          width: 90px;
+          height: 100px;
+          flex-shrink: 0;
           pointer-events: auto;
-          margin-top: 6px;
+          margin-right: -8px;
+          z-index: 2;
         }
-
         .luffy-img {
           width: 100%;
           height: 100%;
           object-fit: contain;
-          filter: drop-shadow(0 8px 16px rgba(0,0,0,0.55));
+          filter: drop-shadow(0 4px 10px rgba(0,0,0,0.55));
           user-select: none;
           -webkit-user-drag: none;
           will-change: transform;
         }
-        .luffy-root.left .luffy-img { transform: scaleX(-1); }
-
-        /* Pose-specific subtle living motion (NOT gimmicky rotation — small natural breathing/sway only) */
-        .luffy-img.breathing {
+        .luffy-img.pose-idle, .luffy-img.pose-wave {
           animation: luffyBreathe 2.6s ease-in-out infinite;
-        }
-        .luffy-root.left .luffy-img.breathing {
-          animation-name: luffyBreatheFlipped;
         }
         @keyframes luffyBreathe {
           0%, 100% { transform: translateY(0)    scale(1, 1); }
           50%      { transform: translateY(-3px) scale(1.015, 0.985); }
         }
-        @keyframes luffyBreatheFlipped {
-          0%, 100% { transform: scaleX(-1) translateY(0)    scale(1, 1); }
-          50%      { transform: scaleX(-1) translateY(-3px) scale(1.015, 0.985); }
-        }
-
-        /* Pose-specific accents (very subtle) */
-        .luffy-img.pose-wave {
-          animation: luffyWaveBob 1.4s ease-in-out infinite;
-        }
-        .luffy-root.left .luffy-img.pose-wave {
-          animation-name: luffyWaveBobFlipped;
-        }
-        @keyframes luffyWaveBob {
-          0%, 100% { transform: translateY(0)    rotate(-1.5deg); }
-          50%      { transform: translateY(-4px) rotate(1.5deg); }
-        }
-        @keyframes luffyWaveBobFlipped {
-          0%, 100% { transform: scaleX(-1) translateY(0)    rotate(1.5deg); }
-          50%      { transform: scaleX(-1) translateY(-4px) rotate(-1.5deg); }
-        }
-
         .luffy-img.pose-cheer {
           animation: luffyCheerJump 0.7s cubic-bezier(0.5, 0, 0.5, 1.5) infinite;
         }
-        .luffy-root.left .luffy-img.pose-cheer {
-          animation-name: luffyCheerJumpFlipped;
-        }
         @keyframes luffyCheerJump {
           0%, 100% { transform: translateY(0)    scale(1,    1); }
-          50%      { transform: translateY(-10px) scale(0.97, 1.04); }
+          50%      { transform: translateY(-8px) scale(0.97, 1.04); }
         }
-        @keyframes luffyCheerJumpFlipped {
-          0%, 100% { transform: scaleX(-1) translateY(0)    scale(1,    1); }
-          50%      { transform: scaleX(-1) translateY(-10px) scale(0.97, 1.04); }
-        }
-
         .luffy-img.pose-point {
           animation: luffyPointLean 1.2s ease-in-out infinite;
         }
-        .luffy-root.left .luffy-img.pose-point {
-          animation-name: luffyPointLeanFlipped;
-        }
         @keyframes luffyPointLean {
           0%, 100% { transform: translateX(0)  rotate(0deg); }
-          50%      { transform: translateX(4px) rotate(-2deg); }
-        }
-        @keyframes luffyPointLeanFlipped {
-          0%, 100% { transform: scaleX(-1) translateX(0)  rotate(0deg); }
-          50%      { transform: scaleX(-1) translateX(4px) rotate(-2deg); }
+          50%      { transform: translateX(3px) rotate(-2deg); }
         }
 
-        /* Sparkles */
         .luffy-spark {
           position: absolute;
-          font-size: 18px;
+          font-size: 16px;
           pointer-events: none;
           filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4));
         }
-        .luffy-spark.s1 { top: 8px;  left: -8px;  animation: luffySpark 1.4s ease-in-out infinite; }
-        .luffy-spark.s2 { top: -2px; right: -6px; animation: luffySpark 1.4s ease-in-out infinite 0.4s; font-size: 22px; }
-        .luffy-spark.s3 { top: 30px; right: -14px; animation: luffySpark 1.4s ease-in-out infinite 0.8s; font-size: 16px; }
+        .luffy-spark.s1 { top: 6px; left: -6px;  animation: luffySpark 1.4s ease-in-out infinite; }
+        .luffy-spark.s2 { top: -2px; right: -4px; animation: luffySpark 1.4s ease-in-out infinite 0.4s; font-size: 18px; }
         @keyframes luffySpark {
           0%, 100% { transform: scale(0.6) rotate(0deg);   opacity: 0.5; }
           50%      { transform: scale(1.2) rotate(180deg); opacity: 1;   }
         }
 
-        /* === Bubble === */
-        .luffy-bubble {
+        /* === Slim horizontal bar === */
+        .luffy-bar {
+          flex: 1;
           background: linear-gradient(135deg, #fffef0, #fff8d6);
           border: 2.5px solid #1a1a1a;
-          border-radius: 18px;
-          padding: 14px 16px 12px;
-          box-shadow: 4px 5px 0 rgba(0,0,0,0.85);
+          border-radius: 16px;
+          padding: 10px 14px 10px 18px;
+          box-shadow: 4px 4px 0 rgba(0,0,0,0.85);
           pointer-events: auto;
-          font-family: 'Inter', sans-serif;
-          width: 100%;
-          margin-bottom: 8px;
+          display: grid;
+          grid-template-columns: auto 1fr auto;
+          align-items: center;
+          gap: 14px;
+          min-height: 64px;
           position: relative;
-          animation: luffyBubbleIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+          animation: barIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
-        @keyframes luffyBubbleIn {
-          from { opacity: 0; transform: translateY(8px) scale(0.92); }
-          to   { opacity: 1; transform: translateY(0)   scale(1);    }
-        }
-        .luffy-bubble.right::after, .luffy-bubble.left::after {
+        @keyframes barIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+        .luffy-bar::before {
           content: '';
           position: absolute;
-          bottom: -14px;
+          left: -10px;
+          top: 50%;
+          transform: translateY(-50%);
           width: 0;
           height: 0;
-          border-left:  10px solid transparent;
-          border-right: 10px solid transparent;
-          border-top:   16px solid #1a1a1a;
+          border-top: 10px solid transparent;
+          border-bottom: 10px solid transparent;
+          border-right: 14px solid #1a1a1a;
         }
-        .luffy-bubble.right::after { right: 32px; }
-        .luffy-bubble.left::after  { left: 32px; }
+        .luffy-bar::after {
+          content: '';
+          position: absolute;
+          left: -7px;
+          top: 50%;
+          transform: translateY(-50%);
+          width: 0;
+          height: 0;
+          border-top: 9px solid transparent;
+          border-bottom: 9px solid transparent;
+          border-right: 13px solid #fffef0;
+        }
 
-        /* progress dots */
         .luffy-progress {
           display: flex;
-          gap: 5px;
-          margin-bottom: 8px;
+          align-items: center;
+          gap: 4px;
+          flex-direction: column;
+          min-width: 60px;
         }
-        .luffy-dot {
-          flex: 1;
-          height: 4px;
-          border-radius: 2px;
+        .luffy-progress > span:not(.luffy-step-label) {
+          width: 6px;
+          height: 6px;
+          border-radius: 50%;
           background: #d4d0b8;
-          transition: background 0.3s ease;
+          transition: background 0.3s ease, transform 0.3s ease;
         }
-        .luffy-dot.done   { background: #f59e0b; }
-        .luffy-dot.active { background: #dc2626; }
+        .luffy-progress { flex-direction: row; gap: 0; flex-wrap: wrap; max-width: 70px; }
+        .luffy-progress .luffy-dot { margin: 1px; }
+        .luffy-dot.done   { background: #f59e0b !important; }
+        .luffy-dot.active { background: #dc2626 !important; transform: scale(1.4); }
+        .luffy-step-label {
+          width: 100%;
+          text-align: center;
+          font-size: 9px;
+          font-weight: 800;
+          color: #6b5b1a;
+          margin-top: 2px;
+          letter-spacing: 0.05em;
+        }
 
         .luffy-text {
           color: #1a1a1a;
           font-size: 13px;
-          line-height: 1.45;
+          line-height: 1.4;
           font-weight: 600;
           font-family: 'Comic Sans MS', 'Inter', cursive, sans-serif;
-          min-height: 40px;
         }
-        .luffy-emoji { margin-right: 6px; font-size: 15px; }
-        .luffy-caret { color: #dc2626; margin-left: 1px; animation: luffyBlink 0.7s steps(2) infinite; }
-        @keyframes luffyBlink { 0%,50%{opacity:1;} 51%,100%{opacity:0;} }
+        .luffy-text strong { color: #dc2626; font-size: 14px; }
+        .luffy-emoji { margin-right: 4px; font-size: 14px; }
+        .luffy-caret { color: #dc2626; margin-left: 1px; animation: blink 0.7s steps(2) infinite; }
+        @keyframes blink { 0%,50%{opacity:1;} 51%,100%{opacity:0;} }
 
         .luffy-actions {
           display: flex;
           gap: 6px;
-          margin-top: 12px;
           align-items: center;
-          justify-content: flex-end;
+          flex-shrink: 0;
         }
         .luffy-btn {
           border: 2px solid #1a1a1a;
@@ -474,37 +463,34 @@ export default function AnimeGuide() {
           transition: transform 0.1s ease, box-shadow 0.1s ease;
           font-family: 'Comic Sans MS', 'Inter', cursive, sans-serif;
           box-shadow: 2px 2px 0 #1a1a1a;
+          white-space: nowrap;
         }
         .luffy-btn:hover  { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 #1a1a1a; }
         .luffy-btn:active { transform: translate(2px, 2px);  box-shadow: 0 0 0 #1a1a1a; }
         .luffy-btn.primary { background: #dc2626; color: #fff; }
         .luffy-btn.ghost   { background: #fffef0; color: #1a1a1a; }
-        .luffy-btn.small   { padding: 6px 10px; font-size: 11px; opacity: 0.85; }
+        .luffy-btn.icon    { padding: 6px 10px; font-size: 14px; }
 
-        /* finished card uses same bubble styling, slightly different layout */
-        .luffy-finished .luffy-text strong {
-          color: #dc2626;
-          font-size: 15px;
-          display: inline-block;
-          margin-bottom: 4px;
-        }
-
-        /* Close X */
-        .luffy-close {
+        /* === Top controls (minimize + close) === */
+        .luffy-controls {
           position: absolute;
-          top: -2px;
-          right: 6px;
-          width: 28px;
-          height: 28px;
+          top: -10px;
+          right: -8px;
+          display: flex;
+          gap: 4px;
+          pointer-events: auto;
+        }
+        .luffy-icon-btn {
+          width: 24px;
+          height: 24px;
           border-radius: 50%;
-          background: #dc2626;
+          background: #fffef0;
           border: 2px solid #1a1a1a;
-          color: #fff;
-          font-size: 18px;
+          color: #1a1a1a;
+          font-size: 16px;
           font-weight: 900;
           line-height: 1;
           cursor: pointer;
-          pointer-events: auto;
           font-family: inherit;
           box-shadow: 2px 2px 0 rgba(0,0,0,0.6);
           transition: transform 0.18s ease, background 0.18s ease;
@@ -512,27 +498,26 @@ export default function AnimeGuide() {
           align-items: center;
           justify-content: center;
           padding: 0;
-          z-index: 2;
         }
-        .luffy-root.left .luffy-close { right: auto; left: 6px; }
-        .luffy-close:hover {
-          transform: scale(1.15) rotate(90deg);
-          background: #b91c1c;
-        }
+        .luffy-icon-btn.close { background: #dc2626; color: #fff; }
+        .luffy-icon-btn:hover { transform: scale(1.15); }
+        .luffy-icon-btn.close:hover { background: #b91c1c; transform: scale(1.15) rotate(90deg); }
 
-        /* Element highlight pulse */
+        /* === Element highlight pulse === */
         .luffy-highlight {
           animation: luffyPulse 2.2s ease-out;
           border-radius: 12px;
         }
         @keyframes luffyPulse {
-          0%   { box-shadow: 0 0 0 0  rgba(220,38,38,0.7), 0 0 0 0  rgba(245,158,11,0.5); }
+          0%   { box-shadow: 0 0 0 0   rgba(220,38,38,0.7), 0 0 0 0   rgba(245,158,11,0.5); }
           50%  { box-shadow: 0 0 0 12px rgba(220,38,38,0.22), 0 0 0 24px rgba(245,158,11,0.10); }
-          100% { box-shadow: 0 0 0 0  rgba(220,38,38,0),    0 0 0 0  rgba(245,158,11,0);    }
+          100% { box-shadow: 0 0 0 0   rgba(220,38,38,0),    0 0 0 0   rgba(245,158,11,0);    }
         }
 
-        @media (max-width: 640px) {
-          .luffy-root { display: none; }
+        @media (max-width: 640px) { .luffy-dock { display: none; } }
+        @media (max-width: 900px) {
+          .luffy-dock { width: calc(100vw - 24px); }
+          .luffy-text { font-size: 12px; }
         }
       `}</style>
     </div>
