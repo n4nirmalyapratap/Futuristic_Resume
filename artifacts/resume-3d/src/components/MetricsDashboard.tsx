@@ -323,11 +323,27 @@ export default function MetricsDashboard() {
         </div>
       </div>
 
-      {/* === Dial grid === */}
-      <div className="md-grid">
-        {METRICS.map((m, i) => (
-          <Dial key={m.id} metric={m} index={i} active={false} />
-        ))}
+      {/* === Unified telemetry panel === */}
+      <div className="md-panel">
+        {/* Bracket corners on the outer panel */}
+        <span className="panel-corner tl" />
+        <span className="panel-corner tr" />
+        <span className="panel-corner bl" />
+        <span className="panel-corner br" />
+
+        {/* Top status strip */}
+        <div className="md-panel-strip">
+          <span className="strip-rec"><span className="strip-rec-dot" /> TELEMETRY FEED</span>
+          <span className="strip-meta">3 CHANNELS · LIVE</span>
+          <span className="strip-flex" />
+          <span className="strip-meta">SAMPLE_RATE 1.0 Hz</span>
+        </div>
+
+        <div className="md-grid">
+          {METRICS.map((m, i) => (
+            <Dial key={m.id} metric={m} index={i} active={false} />
+          ))}
+        </div>
       </div>
 
       <style>{`
@@ -389,48 +405,106 @@ export default function MetricsDashboard() {
         .md-desc p { font-size: 0.95rem; color: rgba(255,255,255,0.65); line-height: 1.6; margin: 0; }
         .md-emph { color: #fff; font-weight: 600; background: linear-gradient(transparent 60%, rgba(45,212,191,0.15) 60%); padding: 0 2px; }
 
-        /* === Grid === */
-        .md-grid {
-          display: grid;
-          grid-template-columns: repeat(3, 1fr);
-          gap: 1rem;
+        /* === Unified panel === */
+        .md-panel {
+          position: relative;
           max-width: 980px;
           margin: 0 auto;
-        }
-        @media (max-width: 760px) { .md-grid { grid-template-columns: 1fr; } }
-
-        /* === Dial card === */
-        .dial-card {
-          position: relative;
-          padding: 0.85rem 1rem 0.9rem;
           background: linear-gradient(180deg, rgba(15,20,38,0.7), rgba(8,12,25,0.9));
-          border: 1px solid var(--accent);
+          border: 1px solid rgba(45,212,191,0.35);
           border-radius: 14px;
           backdrop-filter: blur(10px);
           overflow: hidden;
-          opacity: 0;
-          transform: translateY(40px) rotateX(-8deg);
-          transform-origin: center top;
-          transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22,1,0.36,1), box-shadow 0.4s ease;
-          box-shadow: 0 0 0 1px rgba(255,255,255,0.02), 0 10px 40px rgba(0,0,0,0.4), 0 0 30px var(--glow);
+          box-shadow: 0 0 0 1px rgba(255,255,255,0.02), 0 14px 50px rgba(0,0,0,0.45), 0 0 50px rgba(45,212,191,0.12);
         }
-        .dial-card.is-visible { opacity: 1; transform: translateY(0) rotateX(0deg); }
+        .panel-corner {
+          position: absolute;
+          width: 14px; height: 14px;
+          border: 1.5px solid #2dd4bf;
+          opacity: 0.85; pointer-events: none;
+          z-index: 2;
+        }
+        .panel-corner.tl { top: -1px; left: -1px;  border-right: 0; border-bottom: 0; border-top-left-radius: 6px; }
+        .panel-corner.tr { top: -1px; right: -1px; border-left: 0;  border-bottom: 0; border-top-right-radius: 6px; }
+        .panel-corner.bl { bottom: -1px; left: -1px;  border-right: 0; border-top: 0; border-bottom-left-radius: 6px; }
+        .panel-corner.br { bottom: -1px; right: -1px; border-left: 0;  border-top: 0; border-bottom-right-radius: 6px; }
+
+        /* Top strip */
+        .md-panel-strip {
+          display: flex;
+          align-items: center;
+          gap: 0.85rem;
+          padding: 0.5rem 1rem;
+          background: rgba(0,0,0,0.4);
+          border-bottom: 1px solid rgba(255,255,255,0.06);
+          font-family: 'JetBrains Mono', monospace;
+          font-size: 0.6rem;
+          font-weight: 800;
+          letter-spacing: 0.16em;
+          color: rgba(255,255,255,0.45);
+          flex-wrap: wrap;
+        }
+        .strip-rec {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.4rem;
+          color: #ef4444;
+        }
+        .strip-rec-dot {
+          width: 6px; height: 6px; border-radius: 50%;
+          background: #ef4444;
+          box-shadow: 0 0 8px #ef4444;
+          animation: dotPulse 1s ease-in-out infinite;
+        }
+        .strip-meta { color: rgba(255,255,255,0.45); }
+        .strip-flex { flex: 1; }
+
+        /* === Grid (now divided columns inside the single panel) === */
+        .md-grid {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+        }
+        @media (max-width: 760px) { .md-grid { grid-template-columns: 1fr; } }
+
+        /* === Dial cell (no longer a separate card — column inside the panel) === */
+        .dial-card {
+          position: relative;
+          padding: 1.1rem 1rem 1rem;
+          background: transparent;
+          border: 0;
+          border-radius: 0;
+          overflow: hidden;
+          opacity: 0;
+          transform: translateY(20px);
+          transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22,1,0.36,1), background 0.35s ease;
+        }
+        .dial-card.is-visible { opacity: 1; transform: translateY(0); }
+        /* Vertical separators between columns */
+        .dial-card + .dial-card {
+          border-left: 1px dashed rgba(255,255,255,0.08);
+        }
+        @media (max-width: 760px) {
+          .dial-card + .dial-card { border-left: 0; border-top: 1px dashed rgba(255,255,255,0.08); }
+        }
         .dial-card:hover {
-          box-shadow: 0 0 0 1px var(--accent), 0 0 50px var(--glow), 0 14px 50px rgba(0,0,0,0.5);
-          transform: translateY(-4px);
+          background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 6%, transparent), transparent);
         }
 
-        /* Bracket corners */
-        .hud-corner {
+        /* Per-column accent bar at the top */
+        .dial-card::before {
+          content: '';
           position: absolute;
-          width: 12px; height: 12px;
-          border: 1.5px solid var(--accent);
-          opacity: 0.85; pointer-events: none;
+          top: 0; left: 10%; right: 10%;
+          height: 2px;
+          background: linear-gradient(90deg, transparent, var(--accent), transparent);
+          opacity: 0;
+          transition: opacity 0.3s ease;
+          box-shadow: 0 0 8px var(--glow);
         }
-        .hud-corner.tl { top: -1px; left: -1px;  border-right: 0; border-bottom: 0; border-top-left-radius: 6px; }
-        .hud-corner.tr { top: -1px; right: -1px; border-left: 0;  border-bottom: 0; border-top-right-radius: 6px; }
-        .hud-corner.bl { bottom: -1px; left: -1px;  border-right: 0; border-top: 0; border-bottom-left-radius: 6px; }
-        .hud-corner.br { bottom: -1px; right: -1px; border-left: 0;  border-top: 0; border-bottom-right-radius: 6px; }
+        .dial-card.is-visible::before { opacity: 0.85; }
+
+        /* Hide the per-cell bracket corners since the panel owns the frame */
+        .hud-corner { display: none; }
 
         .dial-scanlines {
           position: absolute; inset: 0; pointer-events: none;
