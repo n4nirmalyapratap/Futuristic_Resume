@@ -295,9 +295,7 @@ export default function App() {
             </div>
           </RevealOnScroll>
 
-          <RevealOnScroll direction="up" delay={120}>
-            <ExperienceTimeline />
-          </RevealOnScroll>
+          <ExperienceTimeline />
         </div>
       </section>
 
