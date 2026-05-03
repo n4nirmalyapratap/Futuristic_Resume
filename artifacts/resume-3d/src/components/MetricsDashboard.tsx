@@ -118,8 +118,8 @@ function Dial({ metric, index, active }: DialProps) {
   }, [visible, metric.value, metric.fillPercent, index]);
 
   // SVG dial geometry
-  const size = 200;
-  const stroke = 8;
+  const size = 130;
+  const stroke = 6;
   const r = (size - stroke) / 2;
   const cx = size / 2;
   const cy = size / 2;
@@ -131,23 +131,23 @@ function Dial({ metric, index, active }: DialProps) {
   const fullArcPath = describeArc(cx, cy, r, startAngle, endAngle);
 
   // Tick marks
-  const ticks = Array.from({ length: 28 }).map((_, i) => {
-    const a = startAngle + (i / 27) * 270;
+  const ticks = Array.from({ length: 22 }).map((_, i) => {
+    const a = startAngle + (i / 21) * 270;
     const rad = (a - 90) * (Math.PI / 180);
-    const inner = r - 4;
-    const outer = r + 4;
+    const inner = r - 3;
+    const outer = r + 3;
     return {
       x1: cx + Math.cos(rad) * inner,
       y1: cy + Math.sin(rad) * inner,
       x2: cx + Math.cos(rad) * outer,
       y2: cy + Math.sin(rad) * outer,
-      lit: i / 27 <= arcLen / 100,
+      lit: i / 21 <= arcLen / 100,
     };
   });
 
   // Sparkline path
-  const sparkW = 110;
-  const sparkH = 26;
+  const sparkW = 90;
+  const sparkH = 20;
   const sparkPath = metric.spark
     .map((v, i) => {
       const x = (i / (metric.spark.length - 1)) * sparkW;
@@ -233,8 +233,7 @@ function Dial({ metric, index, active }: DialProps) {
           />
 
           {/* Center pulsing core */}
-          <circle cx={cx} cy={cy} r="32" fill={`${metric.color}10`} className="dial-center-glow" />
-          <circle cx={cx} cy={cy} r="3" fill={metric.color} className="dial-center-dot" />
+          <circle cx={cx} cy={cy} r="22" fill={`${metric.color}10`} className="dial-center-glow" />
         </svg>
 
         {/* Number readout overlaid on dial */}
@@ -335,7 +334,7 @@ export default function MetricsDashboard() {
         .metrics-dashboard { font-family: 'Inter', sans-serif; color: #fff; }
 
         /* === Heading === */
-        .md-heading { text-align: center; max-width: 880px; margin: 0 auto 4rem; }
+        .md-heading { text-align: center; max-width: 880px; margin: 0 auto 2.5rem; }
         .md-eyebrow-row {
           display: flex;
           align-items: center;
@@ -393,16 +392,17 @@ export default function MetricsDashboard() {
         /* === Grid === */
         .md-grid {
           display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-          gap: 1.5rem;
-          max-width: 1100px;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 1rem;
+          max-width: 980px;
           margin: 0 auto;
         }
+        @media (max-width: 760px) { .md-grid { grid-template-columns: 1fr; } }
 
         /* === Dial card === */
         .dial-card {
           position: relative;
-          padding: 1.5rem 1.25rem 1.25rem;
+          padding: 0.85rem 1rem 0.9rem;
           background: linear-gradient(180deg, rgba(15,20,38,0.7), rgba(8,12,25,0.9));
           border: 1px solid var(--accent);
           border-radius: 14px;
@@ -442,8 +442,8 @@ export default function MetricsDashboard() {
         .dial-head {
           display: flex;
           align-items: center;
-          gap: 0.6rem;
-          margin-bottom: 0.5rem;
+          gap: 0.5rem;
+          margin-bottom: 0.25rem;
           position: relative;
           z-index: 1;
         }
@@ -478,7 +478,7 @@ export default function MetricsDashboard() {
           display: flex;
           justify-content: center;
           align-items: center;
-          margin: 0.25rem 0 0.5rem;
+          margin: 0;
         }
         .dial-svg { display: block; }
         .dial-center-glow {
@@ -497,26 +497,26 @@ export default function MetricsDashboard() {
           pointer-events: none;
         }
         .dial-value {
-          font-size: 3rem;
+          font-size: 2rem;
           font-weight: 900;
           line-height: 1;
           letter-spacing: -0.04em;
           font-variant-numeric: tabular-nums;
-          text-shadow: 0 0 20px var(--glow);
+          text-shadow: 0 0 16px var(--glow);
           display: flex;
           align-items: baseline;
         }
-        .dial-suffix { font-size: 1.6rem; font-weight: 800; margin-left: 2px; }
+        .dial-suffix { font-size: 1.05rem; font-weight: 800; margin-left: 1px; }
 
         /* Label */
         .dial-label {
           text-align: center;
-          font-size: 0.72rem;
+          font-size: 0.62rem;
           font-weight: 800;
-          letter-spacing: 0.22em;
+          letter-spacing: 0.2em;
           color: rgba(255,255,255,0.7);
           text-transform: uppercase;
-          margin-bottom: 0.85rem;
+          margin: 0.15rem 0 0.55rem;
           position: relative;
           z-index: 1;
         }
@@ -525,11 +525,11 @@ export default function MetricsDashboard() {
         .dial-spark-row {
           display: flex;
           align-items: center;
-          gap: 0.6rem;
-          padding: 0.5rem 0.6rem;
+          gap: 0.5rem;
+          padding: 0.35rem 0.55rem;
           background: rgba(0,0,0,0.3);
           border: 1px solid rgba(255,255,255,0.05);
-          border-radius: 6px;
+          border-radius: 5px;
           position: relative;
           z-index: 1;
         }
