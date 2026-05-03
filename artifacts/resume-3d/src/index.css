@@ -1,0 +1,109 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+@import "tailwindcss";
+@import "tw-animate-css";
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-card-border: hsl(var(--card-border));
+
+  --font-sans: var(--app-font-sans);
+}
+
+:root {
+  /* HSL values for deep navy background (#0a0f1e -> 224 55% 8%) */
+  --background: 224 55% 8%;
+  --foreground: 0 0% 100%;
+  
+  /* Primary accent: #6366f1 (indigo/purple -> 239 84% 67%) */
+  --primary: 239 84% 67%;
+  --primary-foreground: 0 0% 100%;
+  
+  /* Secondary accent: #10b981 (emerald/teal -> 160 84% 39%) */
+  --secondary: 160 84% 39%;
+  --secondary-foreground: 0 0% 100%;
+  
+  --muted: 224 30% 20%;
+  --muted-foreground: 0 0% 70%;
+  
+  --accent: 239 84% 67%;
+  --accent-foreground: 0 0% 100%;
+  
+  --border: 224 30% 20%;
+  --input: 224 30% 20%;
+  --ring: 239 84% 67%;
+  
+  --card: 224 50% 12%;
+  --card-foreground: 0 0% 100%;
+  --card-border: 224 30% 20%;
+
+  --app-font-sans: 'Inter', sans-serif;
+}
+
+.dark {
+  --background: 224 55% 8%;
+  --foreground: 0 0% 100%;
+  --primary: 239 84% 67%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 160 84% 39%;
+  --secondary-foreground: 0 0% 100%;
+  --muted: 224 30% 20%;
+  --muted-foreground: 0 0% 70%;
+  --accent: 239 84% 67%;
+  --accent-foreground: 0 0% 100%;
+  --border: 224 30% 20%;
+  --input: 224 30% 20%;
+  --ring: 239 84% 67%;
+  --card: 224 50% 12%;
+  --card-foreground: 0 0% 100%;
+  --card-border: 224 30% 20%;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply font-sans antialiased bg-background text-foreground;
+  }
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.glass-card:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.text-gradient {
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-image: linear-gradient(to right, #6366f1, #10b981);
+}
