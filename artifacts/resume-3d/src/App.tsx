@@ -5,6 +5,7 @@ import HeroScene from '@/components/HeroScene';
 import SkillConstellation from '@/components/SkillConstellation';
 import SkillsConsole from '@/components/SkillsConsole';
 import MetricsDashboard from '@/components/MetricsDashboard';
+import HeroDossier from '@/components/HeroDossier';
 import ParticleSphere from '@/components/ParticleSphere';
 import ProjectCard from '@/components/ProjectCard';
 import ExperienceTimeline from '@/components/ExperienceTimeline';
@@ -167,35 +168,8 @@ export default function App() {
           )}
         </div>
         
-        <div className="relative z-10 container mx-auto px-6 md:px-12 flex flex-col items-center text-center">
-          <div className="inline-flex items-center space-x-2 bg-secondary/10 border border-secondary/20 rounded-full px-4 py-1.5 mb-6 animate-fade-in-up" style={{ animationDelay: '0.1s' }}>
-            <span className="w-2 h-2 rounded-full bg-secondary animate-pulse"></span>
-            <span className="text-xs font-semibold text-secondary tracking-widest uppercase">Available for new projects</span>
-          </div>
-          
-          <h1 className="text-6xl md:text-8xl lg:text-9xl font-black tracking-tighter mb-4 animate-fade-in-up" style={{ animationDelay: '0.2s' }}>
-            <span className="text-gradient">N.PRATAP</span>
-          </h1>
-          
-          <h2 className="text-xl md:text-3xl font-medium text-gray-300 mb-8 max-w-2xl animate-fade-in-up" style={{ animationDelay: '0.3s' }}>
-            Senior Full-Stack Developer
-          </h2>
-          
-          <div className="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-6 animate-fade-in-up" style={{ animationDelay: '0.4s' }}>
-            <button 
-              onClick={() => scrollTo('contact')}
-              className="bg-primary hover:bg-primary/90 text-white px-8 py-3 rounded-full font-medium transition-all hover:scale-105 active:scale-95 shadow-[0_0_20px_rgba(99,102,241,0.4)]"
-            >
-              Get in touch
-            </button>
-            <a 
-              href="https://github.com/n4nirmalya/personal_resume/raw/main/Nirmalya_Pratap.pdf"
-              className="glass-card hover:bg-white/10 px-8 py-3 rounded-full font-medium transition-all hover:scale-105 active:scale-95 flex items-center justify-center space-x-2"
-            >
-              <span>Download CV</span>
-              <Download size={18} />
-            </a>
-          </div>
+        <div className="relative z-10 w-full h-full flex items-center justify-center px-6 md:px-12">
+          <HeroDossier onScrollContact={() => scrollTo('contact')} />
         </div>
 
         <div className="absolute bottom-10 left-1/2 -translate-x-1/2 animate-bounce cursor-pointer z-10" onClick={() => scrollTo('about')}>
