@@ -3,6 +3,7 @@ import { Canvas } from '@react-three/fiber';
 import { Download, Mail, Github, Linkedin, ChevronDown } from 'lucide-react';
 import HeroScene from '@/components/HeroScene';
 import SkillConstellation from '@/components/SkillConstellation';
+import SkillsConsole from '@/components/SkillsConsole';
 import ParticleSphere from '@/components/ParticleSphere';
 import ProjectCard from '@/components/ProjectCard';
 import ExperienceTimeline from '@/components/ExperienceTimeline';
@@ -227,44 +228,8 @@ export default function App() {
       {/* Skills */}
       <section id="skills" className="py-32 relative overflow-hidden bg-background/40 backdrop-blur-sm z-10">
         <div className="container mx-auto px-6 md:px-12 flex flex-col md:flex-row items-center">
-          <div className="md:w-1/3 mb-12 md:mb-0 z-10">
-            <RevealOnScroll direction="left">
-              <h2 className="text-sm font-bold text-secondary uppercase tracking-widest mb-2">Technical Ecosystem</h2>
-              <h3 className="text-4xl font-bold mb-2">
-                <span className="heading-3d">Skill</span> <br/>
-                <span className="heading-3d teal text-gradient">Universe</span>
-              </h3>
-              <p className="text-sm text-muted-foreground mb-6">Hover over any node to explore</p>
-            </RevealOnScroll>
-
-            {/* Core Mastery — Backend only */}
-            <RevealOnScroll direction="left" delay={150}>
-              <Tilt3D max={10} scale={1.03}>
-                <div className="gradient-border p-4 rounded-xl mb-4">
-                  <div className="flex items-center space-x-2 mb-2" style={{ transform: 'translateZ(30px)' }}>
-                    <div className="w-3 h-3 rounded-full bg-[#6366f1] shadow-[0_0_8px_#6366f1]"></div>
-                    <h4 className="font-bold text-sm text-[#6366f1] uppercase tracking-wider">Core Mastery</h4>
-                  </div>
-                  <p className="text-sm text-white/70 font-medium" style={{ transform: 'translateZ(20px)' }}>Node.js · Python · NestJS · Django · Express</p>
-                </div>
-              </Tilt3D>
-            </RevealOnScroll>
-
-            {/* Legend for other categories */}
-            <div className="space-y-3">
-              <div className="flex items-center space-x-2">
-                <div className="w-2.5 h-2.5 rounded-full bg-[#3b82f6]"></div>
-                <span className="text-xs text-muted-foreground"><span className="text-white/60 font-medium">Cloud & Data —</span> AWS, Azure, PostgreSQL, MongoDB, Redis, Docker</span>
-              </div>
-              <div className="flex items-center space-x-2">
-                <div className="w-2.5 h-2.5 rounded-full bg-[#10b981]"></div>
-                <span className="text-xs text-muted-foreground"><span className="text-white/60 font-medium">Frontend —</span> React, Angular, TypeScript, HTML5/CSS3</span>
-              </div>
-              <div className="flex items-center space-x-2">
-                <div className="w-2.5 h-2.5 rounded-full bg-[#f59e0b]"></div>
-                <span className="text-xs text-muted-foreground"><span className="text-white/60 font-medium">DevOps —</span> CI/CD, Git, JIRA, Microservices</span>
-              </div>
-            </div>
+          <div className="md:w-1/3 mb-12 md:mb-0 md:pr-8 z-10 w-full">
+            <SkillsConsole />
           </div>
           
           <div className="md:w-2/3 h-[500px] w-full relative">
