@@ -8,6 +8,7 @@ import MetricsDashboard from '@/components/MetricsDashboard';
 import HeroDossier from '@/components/HeroDossier';
 import TacticalNav from '@/components/TacticalNav';
 import MissionDossier from '@/components/MissionDossier';
+import TransmissionTerminal from '@/components/TransmissionTerminal';
 import ParticleSphere from '@/components/ParticleSphere';
 import ProjectCard from '@/components/ProjectCard';
 import ExperienceTimeline from '@/components/ExperienceTimeline';
@@ -216,9 +217,9 @@ export default function App() {
         </div>
       </section>
 
-      {/* Contact */}
-      <section id="contact" className="relative h-screen w-full flex items-center justify-center overflow-hidden z-10">
-        <div className="absolute inset-0 z-0 pointer-events-none">
+      {/* Contact → Transmission Terminal */}
+      <section id="contact" className="relative min-h-screen w-full flex items-center justify-center overflow-hidden z-10 py-24">
+        <div className="absolute inset-0 z-0 pointer-events-none opacity-60">
           {webGLSupported && (
             <WebGLErrorBoundary>
               <Canvas camera={{ position: [0, 0, 8], fov: 45 }}>
@@ -228,37 +229,9 @@ export default function App() {
           )}
         </div>
 
-        <RevealOnScroll direction="flip" className="relative z-10 w-[90%] max-w-2xl">
-          <Tilt3D max={8} scale={1.02}>
-            <div className="glass-card p-12 rounded-3xl text-center border border-white/10 shadow-2xl glow-pulse">
-              <h2 className="text-sm font-bold text-secondary uppercase tracking-widest mb-2" style={{ transform: 'translateZ(30px)' }}>Let's Connect</h2>
-              <h3 className="text-4xl font-bold mb-8" style={{ transform: 'translateZ(50px)' }}>
-                <span className="heading-3d">Ready to build the</span>{' '}
-                <span className="heading-3d teal text-gradient">future?</span>
-              </h3>
-
-              <a
-                href="mailto:nirmalyapratap.np17@gmail.com"
-                className="inline-block text-2xl md:text-3xl font-medium text-white hover:text-primary transition-colors mb-12"
-                style={{ transform: 'translateZ(40px)' }}
-              >
-                nirmalyapratap.np17@gmail.com
-              </a>
-
-              <div className="flex justify-center space-x-6" style={{ transform: 'translateZ(40px)' }}>
-                <a href="https://linkedin.com/in/nirmalya-pratap" target="_blank" rel="noopener noreferrer" className="bg-white/5 hover:bg-white/10 p-4 rounded-full transition-all hover:scale-110 hover:text-primary">
-                  <Linkedin size={24} />
-                </a>
-                <a href="https://github.com/n4nirmalya" target="_blank" rel="noopener noreferrer" className="bg-white/5 hover:bg-white/10 p-4 rounded-full transition-all hover:scale-110 hover:text-primary">
-                  <Github size={24} />
-                </a>
-                <a href="mailto:nirmalyapratap.np17@gmail.com" className="bg-white/5 hover:bg-white/10 p-4 rounded-full transition-all hover:scale-110 hover:text-primary">
-                  <Mail size={24} />
-                </a>
-              </div>
-            </div>
-          </Tilt3D>
-        </RevealOnScroll>
+        <div className="relative z-10 w-full">
+          <TransmissionTerminal />
+        </div>
       </section>
 
       <footer className="py-8 border-t border-white/5 text-center text-sm text-muted-foreground">
