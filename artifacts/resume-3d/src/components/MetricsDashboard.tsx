@@ -118,8 +118,8 @@ function Dial({ metric, index, active }: DialProps) {
   }, [visible, metric.value, metric.fillPercent, index]);
 
   // SVG dial geometry
-  const size = 130;
-  const stroke = 6;
+  const size = 110;
+  const stroke = 5;
   const r = (size - stroke) / 2;
   const cx = size / 2;
   const cy = size / 2;
@@ -146,8 +146,8 @@ function Dial({ metric, index, active }: DialProps) {
   });
 
   // Sparkline path
-  const sparkW = 90;
-  const sparkH = 20;
+  const sparkW = 70;
+  const sparkH = 18;
   const sparkPath = metric.spark
     .map((v, i) => {
       const x = (i / (metric.spark.length - 1)) * sparkW;
@@ -464,12 +464,13 @@ export default function MetricsDashboard() {
           display: grid;
           grid-template-columns: repeat(3, 1fr);
         }
-        @media (max-width: 760px) { .md-grid { grid-template-columns: 1fr; } }
+        @media (max-width: 520px) { .md-grid { grid-template-columns: 1fr; } }
 
         /* === Dial cell (no longer a separate card — column inside the panel) === */
         .dial-card {
           position: relative;
-          padding: 1.1rem 1rem 1rem;
+          padding: 0.85rem 0.7rem 0.85rem;
+          min-width: 0;
           background: transparent;
           border: 0;
           border-radius: 0;
@@ -483,7 +484,7 @@ export default function MetricsDashboard() {
         .dial-card + .dial-card {
           border-left: 1px dashed rgba(255,255,255,0.08);
         }
-        @media (max-width: 760px) {
+        @media (max-width: 520px) {
           .dial-card + .dial-card { border-left: 0; border-top: 1px dashed rgba(255,255,255,0.08); }
         }
         .dial-card:hover {
@@ -571,7 +572,7 @@ export default function MetricsDashboard() {
           pointer-events: none;
         }
         .dial-value {
-          font-size: 2rem;
+          font-size: 1.6rem;
           font-weight: 900;
           line-height: 1;
           letter-spacing: -0.04em;
@@ -580,7 +581,7 @@ export default function MetricsDashboard() {
           display: flex;
           align-items: baseline;
         }
-        .dial-suffix { font-size: 1.05rem; font-weight: 800; margin-left: 1px; }
+        .dial-suffix { font-size: 0.85rem; font-weight: 800; margin-left: 1px; }
 
         /* Label */
         .dial-label {
@@ -610,7 +611,11 @@ export default function MetricsDashboard() {
         .dial-spark { flex-shrink: 0; }
         .dial-delta {
           font-family: 'JetBrains Mono', monospace;
-          font-size: 0.6rem;
+          font-size: 0.55rem;
+          line-height: 1.2;
+          min-width: 0;
+          overflow: hidden;
+          text-overflow: ellipsis;
           font-weight: 700;
           color: var(--accent);
           letter-spacing: 0.06em;
