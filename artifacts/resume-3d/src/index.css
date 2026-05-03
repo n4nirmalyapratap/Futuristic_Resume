@@ -192,75 +192,75 @@
 }
 
 /* ========================================================================
-   ELEGANT PLASMA SCROLLBAR — slim, transparent, glowing thread
+   GHOST SCROLLBAR — invisible track, slim auto-fading glowing thumb
+   The page bg shows through completely; nothing white/gray remains.
    ======================================================================== */
 
-/* Firefox */
+/* Make sure html + body take the deep-navy bg so no browser default
+   gutter color (white/gray) ever bleeds behind the scrollbar. */
+html, body {
+  background: hsl(230, 35%, 7%);
+}
+
+/* Firefox: thin overlay-style with brand color, transparent track */
 html {
   scrollbar-width: thin;
-  scrollbar-color: rgba(45, 212, 191, 0.45) transparent;
+  scrollbar-color: rgba(45, 212, 191, 0.35) transparent;
 }
 
-/* WebKit / Blink */
+/* === WebKit / Blink === */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
   background: transparent;
 }
 
-/* === TRACK: fully transparent — just a hairline guide === */
-::-webkit-scrollbar-track {
+/* Track totally invisible — no border, no bg, no margin */
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-track-piece,
+::-webkit-scrollbar-corner {
   background: transparent;
-  border-left: 1px solid rgba(255, 255, 255, 0.025);
-  margin: 4px 0;
+  border: 0;
+  box-shadow: none;
 }
 
-::-webkit-scrollbar-corner { background: transparent; }
-
-/* === THUMB: slim glowing thread, indigo -> teal === */
+/* Thumb: slim pill, low-opacity by default, fades up on hover.
+   The 3px transparent border (with background-clip: padding-box)
+   makes the actual visible thread only ~4px wide and floats it
+   away from the page edge so it never touches anything. */
 ::-webkit-scrollbar-thumb {
-  border: 2px solid transparent;
+  border: 3px solid transparent;
   background-clip: padding-box;
   border-radius: 999px;
-  background-image: linear-gradient(
-    180deg,
-    rgba(99, 102, 241, 0.55) 0%,
-    rgba(45, 212, 191, 0.55) 100%
-  );
-  box-shadow:
-    0 0 8px rgba(45, 212, 191, 0.25),
-    0 0 16px rgba(99, 102, 241, 0.15);
-  transition: background-image 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+  background-color: rgba(148, 163, 200, 0.18);
+  transition: background-color 0.35s ease, box-shadow 0.35s ease;
+  min-height: 40px;
 }
 
+/* Page-level hover: scrollbar wakes up softly */
+html:hover ::-webkit-scrollbar-thumb {
+  background-color: rgba(99, 102, 241, 0.45);
+}
+
+/* Direct hover on the thumb: brand gradient + subtle glow */
 ::-webkit-scrollbar-thumb:hover {
-  background-image: linear-gradient(
-    180deg,
-    rgba(99, 102, 241, 0.95) 0%,
-    rgba(45, 212, 191, 0.95) 100%
-  );
-  box-shadow:
-    0 0 10px rgba(45, 212, 191, 0.6),
-    0 0 22px rgba(99, 102, 241, 0.4);
+  background-color: rgba(45, 212, 191, 0.75);
+  box-shadow: 0 0 10px rgba(45, 212, 191, 0.35);
 }
 
 ::-webkit-scrollbar-thumb:active {
-  background-image: linear-gradient(
-    180deg,
-    #818cf8 0%,
-    #5eead4 100%
-  );
+  background-color: rgba(94, 234, 212, 0.95);
 }
 
-/* Hide arrow buttons */
+/* Kill arrow buttons */
 ::-webkit-scrollbar-button {
   display: none;
   width: 0;
   height: 0;
 }
 
-/* Mobile: thinner still */
+/* Mobile: even thinner overlay */
 @media (max-width: 640px) {
-  ::-webkit-scrollbar { width: 4px; height: 4px; }
-  ::-webkit-scrollbar-thumb { border-width: 0; }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-thumb { border-width: 1px; }
 }
