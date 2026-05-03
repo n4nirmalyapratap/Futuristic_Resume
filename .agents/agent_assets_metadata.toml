@@ -12,3 +12,21 @@ id = "id7fcLpindTle5oDLDlqs"
 uri = "file://artifacts/resume-3d/src/assets/luffy.png"
 type = "image"
 title = "kid luffy chibi"
+
+[[generated]]
+id = "tFYX3BMQZdYGRDiNUK82a"
+uri = "file://artifacts/resume-3d/src/assets/luffy_point.png"
+type = "image"
+title = "luffy pointing pose"
+
+[[generated]]
+id = "8ryzbIKSndWJ5D6wwTbjX"
+uri = "file://artifacts/resume-3d/src/assets/luffy_wave.png"
+type = "image"
+title = "luffy waving pose"
+
+[[generated]]
+id = "c6WKP-n4hmDpLZNvYnvfC"
+uri = "file://artifacts/resume-3d/src/assets/luffy_cheer.png"
+type = "image"
+title = "luffy cheering pose"
