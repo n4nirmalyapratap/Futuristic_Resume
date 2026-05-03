@@ -9,6 +9,9 @@ import ExperienceTimeline from '@/components/ExperienceTimeline';
 import { WebGLErrorBoundary } from '@/components/WebGLErrorBoundary';
 import { useWebGL } from '@/hooks/useWebGL';
 import AnimeGuide from '@/components/AnimeGuide';
+import FloatingBackdrop from '@/components/FloatingBackdrop';
+import RevealOnScroll from '@/components/RevealOnScroll';
+import Tilt3D from '@/components/Tilt3D';
 
 function Counter({ end, label, duration = 2000, suffix = "" }: { end: number, label: string, duration?: number, suffix?: string }) {
   const [count, setCount] = useState(0);
@@ -51,10 +54,12 @@ function Counter({ end, label, duration = 2000, suffix = "" }: { end: number, la
   }, [end, duration]);
 
   return (
-    <div ref={ref} className="flex flex-col items-center text-center p-6 glass-card rounded-2xl">
-      <div className="text-5xl font-bold text-gradient mb-2">{count}{suffix}</div>
-      <div className="text-sm text-muted-foreground uppercase tracking-widest">{label}</div>
-    </div>
+    <Tilt3D max={14} scale={1.04} className="h-full">
+      <div ref={ref} className="flex flex-col items-center text-center p-6 glass-card rounded-2xl glow-pulse h-full">
+        <div className="text-5xl md:text-6xl font-bold text-gradient mb-2" style={{ transform: 'translateZ(40px)' }}>{count}{suffix}</div>
+        <div className="text-sm text-muted-foreground uppercase tracking-widest" style={{ transform: 'translateZ(20px)' }}>{label}</div>
+      </div>
+    </Tilt3D>
   );
 }
 
@@ -119,8 +124,15 @@ export default function App() {
   ];
 
   return (
-    <div className="bg-background min-h-screen text-foreground font-sans overflow-x-hidden selection:bg-primary/30">
-      
+    <div className="bg-background min-h-screen text-foreground font-sans overflow-x-hidden selection:bg-primary/30 relative">
+
+      {/* Persistent floating 3D backdrop visible through all sections */}
+      {webGLSupported && (
+        <WebGLErrorBoundary>
+          <FloatingBackdrop />
+        </WebGLErrorBoundary>
+      )}
+
       {/* Navbar */}
       <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled ? 'bg-background/80 backdrop-blur-md border-b border-white/5 py-4' : 'bg-transparent py-6'} ${visible ? 'translate-y-0' : '-translate-y-full'}`}>
         <div className="container mx-auto px-6 md:px-12 flex justify-between items-center">
@@ -190,39 +202,53 @@ export default function App() {
       </section>
 
       {/* About & Stats */}
-      <section id="about" className="py-32 relative">
+      <section id="about" className="py-32 relative z-10">
         <div className="container mx-auto px-6 md:px-12">
-          <div className="max-w-4xl mx-auto text-center mb-20">
-            <h2 className="text-3xl md:text-5xl font-bold mb-8">Architecting <span className="text-gradient">Performance</span></h2>
-            <p className="text-lg md:text-xl text-muted-foreground leading-relaxed">
-              Crafting scalable cloud architectures and high-performance digital experiences. Specializes in architecting high-performance backends and scalable cloud solutions that drive business value.
-            </p>
-          </div>
-          
+          <RevealOnScroll direction="up">
+            <div className="max-w-4xl mx-auto text-center mb-20">
+              <h2 className="text-3xl md:text-5xl font-bold mb-8">
+                <span className="heading-3d">Architecting</span>{' '}
+                <span className="heading-3d teal text-gradient">Performance</span>
+              </h2>
+              <p className="text-lg md:text-xl text-muted-foreground leading-relaxed">
+                Crafting scalable cloud architectures and high-performance digital experiences. Specializes in architecting high-performance backends and scalable cloud solutions that drive business value.
+              </p>
+            </div>
+          </RevealOnScroll>
+
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
-            <Counter end={6} suffix="+" label="Years Experience" />
-            <Counter end={25} suffix="%" label="Cost Reduction" duration={2500} />
-            <Counter end={40} suffix="%" label="Efficiency Gain" duration={3000} />
+            <RevealOnScroll direction="flip" delay={0}><Counter end={6} suffix="+" label="Years Experience" /></RevealOnScroll>
+            <RevealOnScroll direction="flip" delay={150}><Counter end={25} suffix="%" label="Cost Reduction" duration={2500} /></RevealOnScroll>
+            <RevealOnScroll direction="flip" delay={300}><Counter end={40} suffix="%" label="Efficiency Gain" duration={3000} /></RevealOnScroll>
           </div>
         </div>
       </section>
 
       {/* Skills */}
-      <section id="skills" className="py-32 relative overflow-hidden bg-white/[0.02]">
+      <section id="skills" className="py-32 relative overflow-hidden bg-background/40 backdrop-blur-sm z-10">
         <div className="container mx-auto px-6 md:px-12 flex flex-col md:flex-row items-center">
           <div className="md:w-1/3 mb-12 md:mb-0 z-10">
-            <h2 className="text-sm font-bold text-secondary uppercase tracking-widest mb-2">Technical Ecosystem</h2>
-            <h3 className="text-4xl font-bold mb-2">Skill <br/><span className="text-gradient">Universe</span></h3>
-            <p className="text-sm text-muted-foreground mb-6">Hover over any node to explore</p>
+            <RevealOnScroll direction="left">
+              <h2 className="text-sm font-bold text-secondary uppercase tracking-widest mb-2">Technical Ecosystem</h2>
+              <h3 className="text-4xl font-bold mb-2">
+                <span className="heading-3d">Skill</span> <br/>
+                <span className="heading-3d teal text-gradient">Universe</span>
+              </h3>
+              <p className="text-sm text-muted-foreground mb-6">Hover over any node to explore</p>
+            </RevealOnScroll>
 
             {/* Core Mastery — Backend only */}
-            <div className="glass-card p-4 rounded-xl mb-4 border border-[#6366f1]/30">
-              <div className="flex items-center space-x-2 mb-2">
-                <div className="w-3 h-3 rounded-full bg-[#6366f1] shadow-[0_0_8px_#6366f1]"></div>
-                <h4 className="font-bold text-sm text-[#6366f1] uppercase tracking-wider">Core Mastery</h4>
-              </div>
-              <p className="text-sm text-white/70 font-medium">Node.js · Python · NestJS · Django · Express</p>
-            </div>
+            <RevealOnScroll direction="left" delay={150}>
+              <Tilt3D max={10} scale={1.03}>
+                <div className="gradient-border p-4 rounded-xl mb-4">
+                  <div className="flex items-center space-x-2 mb-2" style={{ transform: 'translateZ(30px)' }}>
+                    <div className="w-3 h-3 rounded-full bg-[#6366f1] shadow-[0_0_8px_#6366f1]"></div>
+                    <h4 className="font-bold text-sm text-[#6366f1] uppercase tracking-wider">Core Mastery</h4>
+                  </div>
+                  <p className="text-sm text-white/70 font-medium" style={{ transform: 'translateZ(20px)' }}>Node.js · Python · NestJS · Django · Express</p>
+                </div>
+              </Tilt3D>
+            </RevealOnScroll>
 
             {/* Legend for other categories */}
             <div className="space-y-3">
@@ -257,35 +283,53 @@ export default function App() {
       </section>
 
       {/* Experience */}
-      <section id="experience" className="py-32 relative">
+      <section id="experience" className="py-32 relative z-10">
         <div className="container mx-auto px-6 md:px-12">
-          <div className="text-center mb-16">
-            <h2 className="text-sm font-bold text-secondary uppercase tracking-widest mb-2">Timeline</h2>
-            <h3 className="text-4xl font-bold">Career <span className="text-gradient">Evolution</span></h3>
-          </div>
-          
-          <ExperienceTimeline />
+          <RevealOnScroll direction="up">
+            <div className="text-center mb-16">
+              <h2 className="text-sm font-bold text-secondary uppercase tracking-widest mb-2">Timeline</h2>
+              <h3 className="text-4xl font-bold">
+                <span className="heading-3d">Career</span>{' '}
+                <span className="heading-3d teal text-gradient">Evolution</span>
+              </h3>
+            </div>
+          </RevealOnScroll>
+
+          <RevealOnScroll direction="up" delay={120}>
+            <ExperienceTimeline />
+          </RevealOnScroll>
         </div>
       </section>
 
       {/* Projects */}
-      <section id="projects" className="py-32 relative bg-white/[0.02]">
+      <section id="projects" className="py-32 relative bg-background/40 backdrop-blur-sm z-10">
         <div className="container mx-auto px-6 md:px-12">
-          <div className="text-center mb-16">
-            <h2 className="text-sm font-bold text-secondary uppercase tracking-widest mb-2">Portfolio</h2>
-            <h3 className="text-4xl font-bold">Case <span className="text-gradient">Studies</span></h3>
-          </div>
-          
+          <RevealOnScroll direction="up">
+            <div className="text-center mb-16">
+              <h2 className="text-sm font-bold text-secondary uppercase tracking-widest mb-2">Portfolio</h2>
+              <h3 className="text-4xl font-bold">
+                <span className="heading-3d">Case</span>{' '}
+                <span className="heading-3d teal text-gradient">Studies</span>
+              </h3>
+            </div>
+          </RevealOnScroll>
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
             {projects.map((project, idx) => (
-              <ProjectCard key={idx} {...project} />
+              <RevealOnScroll
+                key={idx}
+                direction={idx % 2 === 0 ? 'left' : 'right'}
+                delay={idx * 120}
+              >
+                <ProjectCard {...project} />
+              </RevealOnScroll>
             ))}
           </div>
         </div>
       </section>
 
       {/* Contact */}
-      <section id="contact" className="relative h-screen w-full flex items-center justify-center overflow-hidden">
+      <section id="contact" className="relative h-screen w-full flex items-center justify-center overflow-hidden z-10">
         <div className="absolute inset-0 z-0 pointer-events-none">
           {webGLSupported && (
             <WebGLErrorBoundary>
@@ -295,30 +339,38 @@ export default function App() {
             </WebGLErrorBoundary>
           )}
         </div>
-        
-        <div className="relative z-10 glass-card p-12 rounded-3xl max-w-2xl w-[90%] text-center border border-white/10 shadow-2xl">
-          <h2 className="text-sm font-bold text-secondary uppercase tracking-widest mb-2">Let's Connect</h2>
-          <h3 className="text-4xl font-bold mb-8">Ready to build the <span className="text-gradient">future?</span></h3>
-          
-          <a 
-            href="mailto:nirmalyapratap.np17@gmail.com" 
-            className="inline-block text-2xl md:text-3xl font-medium text-white hover:text-primary transition-colors mb-12"
-          >
-            nirmalyapratap.np17@gmail.com
-          </a>
-          
-          <div className="flex justify-center space-x-6">
-            <a href="https://linkedin.com/in/nirmalya-pratap" target="_blank" rel="noopener noreferrer" className="bg-white/5 hover:bg-white/10 p-4 rounded-full transition-all hover:scale-110 hover:text-primary">
-              <Linkedin size={24} />
-            </a>
-            <a href="https://github.com/n4nirmalya" target="_blank" rel="noopener noreferrer" className="bg-white/5 hover:bg-white/10 p-4 rounded-full transition-all hover:scale-110 hover:text-primary">
-              <Github size={24} />
-            </a>
-            <a href="mailto:nirmalyapratap.np17@gmail.com" className="bg-white/5 hover:bg-white/10 p-4 rounded-full transition-all hover:scale-110 hover:text-primary">
-              <Mail size={24} />
-            </a>
-          </div>
-        </div>
+
+        <RevealOnScroll direction="flip" className="relative z-10 w-[90%] max-w-2xl">
+          <Tilt3D max={8} scale={1.02}>
+            <div className="glass-card p-12 rounded-3xl text-center border border-white/10 shadow-2xl glow-pulse">
+              <h2 className="text-sm font-bold text-secondary uppercase tracking-widest mb-2" style={{ transform: 'translateZ(30px)' }}>Let's Connect</h2>
+              <h3 className="text-4xl font-bold mb-8" style={{ transform: 'translateZ(50px)' }}>
+                <span className="heading-3d">Ready to build the</span>{' '}
+                <span className="heading-3d teal text-gradient">future?</span>
+              </h3>
+
+              <a
+                href="mailto:nirmalyapratap.np17@gmail.com"
+                className="inline-block text-2xl md:text-3xl font-medium text-white hover:text-primary transition-colors mb-12"
+                style={{ transform: 'translateZ(40px)' }}
+              >
+                nirmalyapratap.np17@gmail.com
+              </a>
+
+              <div className="flex justify-center space-x-6" style={{ transform: 'translateZ(40px)' }}>
+                <a href="https://linkedin.com/in/nirmalya-pratap" target="_blank" rel="noopener noreferrer" className="bg-white/5 hover:bg-white/10 p-4 rounded-full transition-all hover:scale-110 hover:text-primary">
+                  <Linkedin size={24} />
+                </a>
+                <a href="https://github.com/n4nirmalya" target="_blank" rel="noopener noreferrer" className="bg-white/5 hover:bg-white/10 p-4 rounded-full transition-all hover:scale-110 hover:text-primary">
+                  <Github size={24} />
+                </a>
+                <a href="mailto:nirmalyapratap.np17@gmail.com" className="bg-white/5 hover:bg-white/10 p-4 rounded-full transition-all hover:scale-110 hover:text-primary">
+                  <Mail size={24} />
+                </a>
+              </div>
+            </div>
+          </Tilt3D>
+        </RevealOnScroll>
       </section>
 
       <footer className="py-8 border-t border-white/5 text-center text-sm text-muted-foreground">

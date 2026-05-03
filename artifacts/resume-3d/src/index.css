@@ -107,3 +107,86 @@
   -webkit-text-fill-color: transparent;
   background-image: linear-gradient(to right, #6366f1, #10b981);
 }
+
+/* === Animated 3D Heading: layered text-shadows for chunky depth + float === */
+.heading-3d {
+  display: inline-block;
+  perspective: 700px;
+  transform-style: preserve-3d;
+  animation: heading3dFloat 6s ease-in-out infinite;
+  text-shadow:
+    1px 1px 0 rgba(99, 102, 241, 0.22),
+    2px 2px 0 rgba(99, 102, 241, 0.18),
+    3px 3px 0 rgba(99, 102, 241, 0.14),
+    4px 4px 0 rgba(99, 102, 241, 0.10),
+    5px 5px 0 rgba(99, 102, 241, 0.08),
+    6px 6px 14px rgba(0, 0, 0, 0.45);
+  will-change: transform;
+}
+.heading-3d.teal {
+  text-shadow:
+    1px 1px 0 rgba(16, 185, 129, 0.22),
+    2px 2px 0 rgba(16, 185, 129, 0.18),
+    3px 3px 0 rgba(16, 185, 129, 0.14),
+    4px 4px 0 rgba(16, 185, 129, 0.10),
+    5px 5px 0 rgba(16, 185, 129, 0.08),
+    6px 6px 14px rgba(0, 0, 0, 0.45);
+}
+@keyframes heading3dFloat {
+  0%, 100% { transform: rotateX(0deg)  rotateY(0deg)  translateY(0); }
+  25%      { transform: rotateX(4deg)  rotateY(-3deg) translateY(-3px); }
+  50%      { transform: rotateX(0deg)  rotateY(3deg)  translateY(0); }
+  75%      { transform: rotateX(-3deg) rotateY(-2deg) translateY(2px); }
+}
+
+/* === Float in place === */
+.float-y {
+  animation: floatY 5s ease-in-out infinite;
+}
+@keyframes floatY {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-12px); }
+}
+
+/* === Glow pulse used by Counter cards & important elements === */
+.glow-pulse {
+  animation: glowPulse 4s ease-in-out infinite;
+}
+@keyframes glowPulse {
+  0%, 100% { box-shadow: 0 0 20px rgba(99, 102, 241, 0.15), 0 0 40px rgba(99, 102, 241, 0.05); }
+  50%      { box-shadow: 0 0 35px rgba(99, 102, 241, 0.30), 0 0 70px rgba(16, 185, 129, 0.12); }
+}
+
+/* === Tilt 3D wrapper baseline === */
+.tilt-3d {
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.tilt-3d > * {
+  transform-style: preserve-3d;
+}
+
+/* Animated gradient border for showcase elements */
+.gradient-border {
+  position: relative;
+  background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01));
+  border-radius: 1rem;
+}
+.gradient-border::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 2px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, #6366f1, #10b981, #6366f1);
+  background-size: 200% 200%;
+  animation: gradientShift 6s ease infinite;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask-composite: exclude;
+  pointer-events: none;
+}
+@keyframes gradientShift {
+  0%, 100% { background-position: 0% 50%; }
+  50%      { background-position: 100% 50%; }
+}
