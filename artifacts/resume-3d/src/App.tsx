@@ -6,6 +6,7 @@ import SkillConstellation from '@/components/SkillConstellation';
 import SkillsConsole from '@/components/SkillsConsole';
 import MetricsDashboard from '@/components/MetricsDashboard';
 import HeroDossier from '@/components/HeroDossier';
+import TacticalNav from '@/components/TacticalNav';
 import ParticleSphere from '@/components/ParticleSphere';
 import ProjectCard from '@/components/ProjectCard';
 import ExperienceTimeline from '@/components/ExperienceTimeline';
@@ -136,25 +137,9 @@ export default function App() {
         </WebGLErrorBoundary>
       )}
 
-      {/* Navbar */}
-      <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled ? 'bg-background/80 backdrop-blur-md border-b border-white/5 py-4' : 'bg-transparent py-6'} ${visible ? 'translate-y-0' : '-translate-y-full'}`}>
-        <div className="container mx-auto px-6 md:px-12 flex justify-between items-center">
-          <div className="text-xl font-black tracking-tighter cursor-pointer" onClick={() => scrollTo('hero')}>
-            N.<span className="text-primary">PRATAP</span>
-          </div>
-          <div className="hidden md:flex space-x-8 text-sm font-medium">
-            {['about', 'skills', 'experience', 'projects', 'contact'].map((item) => (
-              <button 
-                key={item} 
-                onClick={() => scrollTo(item)}
-                className="text-muted-foreground hover:text-white capitalize tracking-widest transition-colors"
-              >
-                {item}
-              </button>
-            ))}
-          </div>
-        </div>
-      </nav>
+      {/* Tactical Command Bar */}
+      <TacticalNav scrollTo={scrollTo} scrolled={scrolled} visible={visible} />
+
 
       {/* Hero Section */}
       <section id="hero" className="relative h-screen w-full flex items-center justify-center overflow-hidden">

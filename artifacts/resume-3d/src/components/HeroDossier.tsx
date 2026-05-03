@@ -126,9 +126,6 @@ export default function HeroDossier({ onScrollContact }: HeroDossierProps) {
     const i = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(i);
   }, []);
-  const timeStr = now.toLocaleTimeString('en-US', { hour12: false });
-  const dateStr = now.toLocaleDateString('en-US', { year: 'numeric', month: '2-digit', day: '2-digit' }).replace(/\//g, '.');
-
   // Boot sequence text lines
   const [bootLines, setBootLines] = useState<string[]>([]);
   useEffect(() => {
@@ -145,22 +142,6 @@ export default function HeroDossier({ onScrollContact }: HeroDossierProps) {
 
   return (
     <div className="hero-dossier">
-      {/* === Top classified header strip === */}
-      <div className="dossier-strip">
-        <div className="strip-left">
-          <span className="strip-rec">
-            <span className="rec-dot" /> REC
-          </span>
-          <span className="strip-divider" />
-          <span className="strip-mono">TRANSMISSION_ID&nbsp;//&nbsp;NP-7741-Δ</span>
-        </div>
-        <div className="strip-right">
-          <span className="strip-mono">CLEARANCE: <b>ALPHA</b></span>
-          <span className="strip-divider" />
-          <span className="strip-mono">{dateStr} · {timeStr}</span>
-        </div>
-      </div>
-
       {/* === Center column === */}
       <div className="dossier-center">
         {/* Available pill */}
@@ -261,40 +242,6 @@ export default function HeroDossier({ onScrollContact }: HeroDossierProps) {
           color: #fff;
           font-family: 'Inter', sans-serif;
         }
-
-        /* === Top strip === */
-        .dossier-strip {
-          position: absolute;
-          top: 6.5rem;
-          left: 0; right: 0;
-          padding: 0 1.5rem;
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          font-family: 'JetBrains Mono', 'Courier New', monospace;
-          font-size: 0.65rem;
-          letter-spacing: 0.18em;
-          color: rgba(255,255,255,0.45);
-          z-index: 5;
-        }
-        .strip-left, .strip-right { display: flex; align-items: center; gap: 0.65rem; }
-        .strip-mono b { color: #2dd4bf; font-weight: 800; }
-        .strip-divider { width: 1px; height: 12px; background: rgba(255,255,255,0.15); }
-        .strip-rec {
-          display: inline-flex;
-          align-items: center;
-          gap: 0.3rem;
-          color: #ef4444;
-          font-weight: 800;
-          letter-spacing: 0.25em;
-        }
-        .rec-dot {
-          width: 7px; height: 7px; border-radius: 50%;
-          background: #ef4444;
-          box-shadow: 0 0 8px #ef4444;
-          animation: blinkFast 1s steps(2, end) infinite;
-        }
-        @keyframes blinkFast { 50% { opacity: 0.25; } }
 
         /* === Center === */
         .dossier-center {
