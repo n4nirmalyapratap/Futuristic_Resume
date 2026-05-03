@@ -1,0 +1,8 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "3p-CxCaRmJ-6HZCptz7i_"
+uri = "file://artifacts/resume-3d/src/assets/mascot.png"
+type = "image"
+title = "chibi mascot guide"

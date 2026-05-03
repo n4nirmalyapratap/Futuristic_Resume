@@ -8,6 +8,7 @@ import ProjectCard from '@/components/ProjectCard';
 import ExperienceTimeline from '@/components/ExperienceTimeline';
 import { WebGLErrorBoundary } from '@/components/WebGLErrorBoundary';
 import { useWebGL } from '@/hooks/useWebGL';
+import AnimeGuide from '@/components/AnimeGuide';
 
 function Counter({ end, label, duration = 2000, suffix = "" }: { end: number, label: string, duration?: number, suffix?: string }) {
   const [count, setCount] = useState(0);
@@ -334,6 +335,8 @@ export default function App() {
           animation: fadeInUp 0.8s ease-out forwards;
         }
       `}</style>
+
+      <AnimeGuide />
     </div>
   );
 }
