@@ -81,9 +81,18 @@ export default function AnimeGuide() {
   const [typed, setTyped] = useState('');
   const [arrived, setArrived] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
+  const [autoPlay, setAutoPlay] = useState(true);
 
   const typeIntervalRef = useRef<number | null>(null);
+  const autoAdvanceRef = useRef<number | null>(null);
   const currentTip = tips[tipIdx];
+
+  const cancelAutoAdvance = useCallback(() => {
+    if (autoAdvanceRef.current) {
+      clearTimeout(autoAdvanceRef.current);
+      autoAdvanceRef.current = null;
+    }
+  }, []);
 
   const highlightElement = useCallback((selector: string) => {
     const el = document.querySelector(selector) as HTMLElement | null;
@@ -108,6 +117,7 @@ export default function AnimeGuide() {
 
   const showTip = useCallback((idx: number) => {
     if (typeIntervalRef.current) clearInterval(typeIntervalRef.current);
+    cancelAutoAdvance();
     setTipIdx(idx);
     setTyped('');
     setArrived(false);
@@ -123,7 +133,7 @@ export default function AnimeGuide() {
         setTimeout(() => highlightElement(tip.highlightSelector!), 400);
       }
     }, 600);
-  }, [typeText, highlightElement]);
+  }, [typeText, highlightElement, cancelAutoAdvance]);
 
   useEffect(() => {
     if (state !== 'intro') return;
@@ -134,34 +144,63 @@ export default function AnimeGuide() {
     return () => clearTimeout(t);
   }, [state, showTip]);
 
-  const next = useCallback(() => {
+  const advance = useCallback(() => {
     if (tipIdx >= tips.length - 1) {
       if (typeIntervalRef.current) clearInterval(typeIntervalRef.current);
+      cancelAutoAdvance();
       setState('finished');
     } else {
       showTip(tipIdx + 1);
     }
-  }, [tipIdx, showTip]);
+  }, [tipIdx, showTip, cancelAutoAdvance]);
+
+  const next = useCallback(() => {
+    setAutoPlay(false);   // user took control
+    advance();
+  }, [advance]);
 
   const back = useCallback(() => {
+    setAutoPlay(false);
     if (tipIdx > 0) showTip(tipIdx - 1);
   }, [tipIdx, showTip]);
 
   const skipTour = useCallback(() => {
     if (typeIntervalRef.current) clearInterval(typeIntervalRef.current);
+    cancelAutoAdvance();
+    setAutoPlay(false);
     setState('leaving');
     setTimeout(() => setState('gone'), 1100);
-  }, []);
+  }, [cancelAutoAdvance]);
 
   const restartTour = useCallback(() => {
+    setAutoPlay(false);   // restart is always manual
     setState('touring');
     setCollapsed(false);
     showTip(0);
   }, [showTip]);
 
+  // Auto-advance: when typing finishes during autoPlay, schedule the next step
   useEffect(() => {
-    return () => { if (typeIntervalRef.current) clearInterval(typeIntervalRef.current); };
-  }, []);
+    if (!autoPlay) return;
+    if (state !== 'touring') return;
+    if (!arrived) return;
+    if (!currentTip) return;
+    if (typed.length < currentTip.text.length) return;
+
+    cancelAutoAdvance();
+    autoAdvanceRef.current = window.setTimeout(() => {
+      advance();
+    }, 3500); // ~3.5s pause after typing completes
+
+    return () => cancelAutoAdvance();
+  }, [autoPlay, state, arrived, typed, currentTip, advance, cancelAutoAdvance]);
+
+  useEffect(() => {
+    return () => {
+      if (typeIntervalRef.current) clearInterval(typeIntervalRef.current);
+      cancelAutoAdvance();
+    };
+  }, [cancelAutoAdvance]);
 
   // Recall button after dismiss
   if (state === 'gone') {
@@ -254,6 +293,15 @@ export default function AnimeGuide() {
             </>
           ) : (
             <>
+              {autoPlay && (
+                <button
+                  className="luffy-btn ghost icon auto-pill"
+                  onClick={() => { cancelAutoAdvance(); setAutoPlay(false); }}
+                  title="Pause auto-tour — take control"
+                >
+                  <span className="auto-dot" /> Auto
+                </button>
+              )}
               {tipIdx > 0 && (
                 <button className="luffy-btn ghost icon" onClick={back} title="Back">←</button>
               )}
@@ -470,6 +518,29 @@ export default function AnimeGuide() {
         .luffy-btn.primary { background: #dc2626; color: #fff; }
         .luffy-btn.ghost   { background: #fffef0; color: #1a1a1a; }
         .luffy-btn.icon    { padding: 6px 10px; font-size: 14px; }
+        .luffy-btn.auto-pill {
+          padding: 5px 10px;
+          font-size: 11px;
+          background: linear-gradient(135deg, #fef3c7, #fde68a);
+          display: flex;
+          align-items: center;
+          gap: 5px;
+        }
+        .luffy-btn.auto-pill:hover { background: linear-gradient(135deg, #fde68a, #fcd34d); }
+        .auto-dot {
+          width: 7px;
+          height: 7px;
+          border-radius: 50%;
+          background: #dc2626;
+          box-shadow: 0 0 0 0 rgba(220,38,38,0.7);
+          animation: autoPulse 1.2s ease-out infinite;
+          display: inline-block;
+        }
+        @keyframes autoPulse {
+          0%   { box-shadow: 0 0 0 0   rgba(220,38,38,0.7); }
+          70%  { box-shadow: 0 0 0 8px rgba(220,38,38,0);   }
+          100% { box-shadow: 0 0 0 0   rgba(220,38,38,0);   }
+        }
 
         /* === Top controls (minimize + close) === */
         .luffy-controls {
